@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
-import type { StyleSpecification } from 'maplibre-gl'
+import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 const COUNTRIES_URL = 'https://raw.githubusercontent.com/datasets/geo-countries/main/data/countries.geojson'
@@ -72,6 +72,26 @@ const TEXT = {
 function countryDisplayName(alpha2: string, fallback: string, language: Language) {
   if (!/^[A-Z]{2}$/.test(alpha2)) return fallback
   try { return new Intl.DisplayNames([language === 'ko' ? 'ko-KR' : 'en'], { type: 'region' }).of(alpha2) ?? fallback } catch { return fallback }
+}
+
+function expressionUsesPlaceName(expression: unknown): boolean {
+  if (!Array.isArray(expression)) return false
+  if (expression[0] === 'get' && typeof expression[1] === 'string' && /^name(?::|_|$)/.test(expression[1])) return true
+  return expression.some(expressionUsesPlaceName)
+}
+
+function applyMapLabelLanguage(mapInstance: maplibregl.Map, language: Language) {
+  if (!mapInstance.isStyleLoaded()) return
+  const localizedFields = language === 'ko' ? ['name:ko', 'name_ko'] : ['name:en', 'name_en']
+  for (const layer of mapInstance.getStyle().layers) {
+    if (layer.type !== 'symbol' || !layer.layout?.['text-field'] || !expressionUsesPlaceName(layer.layout['text-field'])) continue
+    const textField: ExpressionSpecification = [
+      'coalesce',
+      ...localizedFields.map(field => ['get', field] as ['get', string]),
+      ['get', 'name'],
+    ]
+    mapInstance.setLayoutProperty(layer.id, 'text-field', textField)
+  }
 }
 
 function localizedApiError(message: string | undefined, language: Language) {
@@ -444,6 +464,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     mapInstance.on('style.load', () => {
       setMapStatus('ready')
       mapInstance.setProjection({ type: projectionRef.current })
+      applyMapLabelLanguage(mapInstance, languageRef.current)
       if (countryCollection.current) {
         attachCountryLayers(mapInstance, countryCollection.current, visitedCodesRef.current, selectedCountryRef.current)
         setCountryStatus('ready')
@@ -575,6 +596,15 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
       map.current = null
     }
   }, [])
+
+  useEffect(() => {
+    const mapInstance = map.current
+    if (!mapInstance) return
+    const updateLabels = () => applyMapLabelLanguage(mapInstance, language)
+    updateLabels()
+    mapInstance.on('style.load', updateLabels)
+    return () => { mapInstance.off('style.load', updateLabels) }
+  }, [language])
 
   useEffect(() => {
     if (activeView !== 'map' || !map.current) return
