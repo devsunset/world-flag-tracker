@@ -516,25 +516,26 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     const collection = countryCollection.current
     if (!mapInstance || !collection || countryStatus !== 'ready') return
 
-    for (const [code, marker] of visitMarkers.current) {
-      if (!visitedCountries.includes(code)) {
-        marker.remove()
-        visitMarkers.current.delete(code)
-      }
-    }
+    // Rebuild the complete marker set from the same server state used by the count.
+    for (const marker of visitMarkers.current.values()) marker.remove()
+    visitMarkers.current.clear()
 
     const countryMap = new Map(countries.map(country => [country.code, country]))
     for (const code of visitedCountries) {
-      if (visitMarkers.current.has(code)) continue
-      const country = countryMap.get(code)
-      const feature = collection.features.find(item => item.id === code)
-      if (!country || !feature) continue
+      const feature = collection.features.find(item => item.id === code || item.properties?.trackerCode === code)
+      if (!feature) continue
+      const country = countryMap.get(code) ?? {
+        code,
+        alpha2: typeof feature.properties?.trackerAlpha2 === 'string' ? feature.properties.trackerAlpha2 : '',
+        name: typeof feature.properties?.trackerName === 'string' ? feature.properties.trackerName : code,
+      }
       const center = countryCenter(feature)
       if (!center) continue
 
       const markerElement = document.createElement('button')
       markerElement.type = 'button'
       markerElement.className = 'visited-country-marker'
+      markerElement.dataset.countryCode = code
       markerElement.setAttribute('aria-label', `${countryDisplayName(country.alpha2, country.name, language)} · ${TEXT[language].visited}`)
       markerElement.title = countryDisplayName(country.alpha2, country.name, language)
       if (/^[A-Z]{2}$/.test(country.alpha2)) {
@@ -543,6 +544,8 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         flag.alt = ''
         flag.draggable = false
         markerElement.append(flag)
+      } else {
+        markerElement.textContent = '🌐'
       }
       markerElement.addEventListener('click', event => {
         event.stopPropagation()
