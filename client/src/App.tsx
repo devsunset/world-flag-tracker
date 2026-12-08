@@ -47,7 +47,7 @@ type Theme = 'dark' | 'light' | 'ocean' | 'forest'
 const TEXT = {
   ko: {
     tagline:'다녀온 나라를 지도에 기록하세요', map:'내 지도', ranking:'여행자 랭킹', guest:'게스트로 둘러보는 중', login:'로그인', signup:'가입', save:'저장', saving:'저장 중…', saveName:'별칭 변경', logout:'나가기', profileLoading:'프로필 불러오는 중',
-    travelMap:'MY TRAVEL MAP', visitedCountries:'방문한 나라', countries:'개국', countryList:'국가 목록', countryCount:'개 국가', loading:'불러오는 중', search:'국가명 또는 코드 검색', clearSearch:'검색 지우기', countryLoading:'세계 국가 정보를 불러오고 있어요…', countryError:'국가 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.', noResults:'검색 결과가 없습니다.', visited:'방문 완료', unvisited:'미방문',
+    travelMap:'MY TRAVEL MAP', travelStats:'방문 현황', visitedCountries:'방문 국가', visitedRegions:'방문 지역', countries:'개국', countryList:'국가 목록', countryCount:'개 국가', loading:'불러오는 중', search:'국가명 또는 코드 검색', clearSearch:'검색 지우기', countryLoading:'세계 국가 정보를 불러오고 있어요…', countryError:'국가 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.', noResults:'검색 결과가 없습니다.', visited:'방문 완료', unvisited:'미방문',
     guestFooter:'게스트 모드 · 기록하려면 로그인하세요', readyFooter:'방문 기록이 준비됐어요', loadingFooter:'방문 기록을 불러오는 중', errorFooter:'방문 기록을 불러오지 못했어요', retry:'다시 연결',
     surface:'지도 표면', surfaceAria:'지도 표면 방식', style:'지도 스타일', styleAria:'지도 스타일', mapLoading:'지도를 불러오는 중…', mapError:'지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.', deselect:'선택 해제', visitedCountry:'방문한 국가', notVisitedCountry:'아직 방문하지 않은 국가', loginToRecord:'로그인 후 기록', cancelVisit:'방문 기록 취소', recordVisit:'방문 기록하기',
     explorers:'WORLD EXPLORERS', rankingTitle:'세계를 가장 많이 여행한 사람', rankingSubtitle:'기록된 방문 국가 수로 보는 여행자 순위', participants:'참여 여행자', firstTraveler:'첫 여행자 기록을 기다리고 있어요', rankingPrompt:'내 지도에 방문한 나라를 기록하면 랭킹에 참여할 수 있어요.', recordOnMap:'내 지도에서 기록하기', me:'나', rankingNote:'계정에 저장된 방문 기록을 기준으로 순위를 집계합니다.',
@@ -58,7 +58,7 @@ const TEXT = {
   },
   en: {
     tagline:'Mark the countries you have visited', map:'My Map', ranking:'Traveler Ranking', guest:'Browsing as a guest', login:'Log in', signup:'Sign up', save:'Save', saving:'Saving…', saveName:'Edit name', logout:'Log out', profileLoading:'Loading profile',
-    travelMap:'MY TRAVEL MAP', visitedCountries:'Countries visited', countries:'countries', countryList:'Countries', countryCount:'countries', loading:'Loading', search:'Search by country or code', clearSearch:'Clear search', countryLoading:'Loading countries…', countryError:'Could not load countries. Check your connection and refresh.', noResults:'No results found.', visited:'Visited', unvisited:'Not visited',
+    travelMap:'MY TRAVEL MAP', travelStats:'Travel stats', visitedCountries:'Countries', visitedRegions:'Places', countries:'countries', countryList:'Countries', countryCount:'countries', loading:'Loading', search:'Search by country or code', clearSearch:'Clear search', countryLoading:'Loading countries…', countryError:'Could not load countries. Check your connection and refresh.', noResults:'No results found.', visited:'Visited', unvisited:'Not visited',
     guestFooter:'Guest mode · Log in to save your travels', readyFooter:'Your travel records are ready', loadingFooter:'Loading travel records', errorFooter:'Could not load travel records', retry:'Retry',
     surface:'Projection', surfaceAria:'Map projection', style:'Map style', styleAria:'Map style', mapLoading:'Loading map…', mapError:'Could not load the map. Check your connection.', deselect:'Clear selection', visitedCountry:'Visited', notVisitedCountry:'Not visited yet', loginToRecord:'Log in to save', cancelVisit:'Remove visit', recordVisit:'Mark as visited',
     explorers:'WORLD EXPLORERS', rankingTitle:'Most traveled explorers', rankingSubtitle:'Ranked by the number of countries recorded', participants:'Travelers', firstTraveler:'Waiting for the first traveler', rankingPrompt:'Mark countries on your map to join the ranking.', recordOnMap:'Add visits on my map', me:'Me', rankingNote:'Rankings are based on visits saved to each account.',
@@ -229,6 +229,7 @@ function focusMapOnCountry(mapInstance: maplibregl.Map, collection: CountryColle
 function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, setTheme }: { account: Account | null; onLogout: () => void; onLogin: (mode?: 'login' | 'register') => void; language: Language; setLanguage: (value: Language) => void; theme: Theme; setTheme: (value: Theme) => void }) {
   const t = TEXT[language]
   const countryUnit = (count: number) => language === 'ko' ? '개국' : count === 1 ? 'country' : 'countries'
+  const placeUnit = (count: number) => language === 'ko' ? '곳' : count === 1 ? 'place' : 'places'
   const userId = account?.id ?? null
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
@@ -737,12 +738,16 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
           {account && <button type="button" className="logout-button" onClick={onLogout} aria-label={t.logout}>{t.logout}</button>}
         </div>
 
-        {activeView === 'map' && <section className="stats-card" aria-label={language === 'ko' ? '방문 국가 통계' : 'Visited country statistics'}>
+        {activeView === 'map' && <section className="stats-card" aria-label={language === 'ko' ? '방문 국가와 지역 통계' : 'Visited countries and places'}>
           <div>
             <span className="eyebrow">MY TRAVEL MAP</span>
-            <h2>{t.visitedCountries}</h2>
+            <h2>{t.travelStats}</h2>
           </div>
-          <div className="stat-number">{visitedCount}<span>{countryUnit(visitedCount)}</span></div>
+          <div className="stats-counts">
+            <div className="stats-count"><span>{t.visitedCountries}</span><strong className="stat-number">{visitedCount}<small>{countryUnit(visitedCount)}</small></strong></div>
+            <div className="stats-divider" aria-hidden="true" />
+            <div className="stats-count"><span>{t.visitedRegions}</span><strong className="stat-number">{savedPlaces.length}<small>{placeUnit(savedPlaces.length)}</small></strong></div>
+          </div>
         </section>}
         {persistenceStatus === 'error' && (
           <div className="save-error" role="alert">
