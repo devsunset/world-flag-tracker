@@ -680,9 +680,10 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   const deletePlace = async (placeId: string) => {
     try {
       const response = await fetch(`/api/places/${encodeURIComponent(placeId)}`, { method: 'DELETE' })
-      const data = await response.json() as { places?: SavedPlace[]; error?: string }
-      if (!response.ok || !Array.isArray(data.places)) throw new Error(localizedApiError(data.error, language) || t.placeSaveError)
+      const data = await response.json() as { places?: SavedPlace[]; visited?: string[]; error?: string }
+      if (!response.ok || !Array.isArray(data.places) || !Array.isArray(data.visited)) throw new Error(localizedApiError(data.error, language) || t.placeSaveError)
       setSavedPlaces(data.places)
+      setVisitedCountries(data.visited)
       if (activePlaceId === placeId) setActivePlaceId(null)
     } catch (error) {
       setRecordError(error instanceof Error ? error.message : t.placeSaveError)
@@ -909,14 +910,6 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
               setActivePlaceId(null)
               if (countryCollection.current && map.current) focusMapOnCountry(map.current, countryCollection.current, selected.alpha2, 4)
             }}>{t.addPlace}</button>
-            <button
-              type="button"
-              className={`visit-button${visitedCountries.includes(selected.code) ? ' remove-visit' : ''}`}
-              disabled={persistenceStatus !== 'ready' || saving}
-              onClick={() => toggleVisit(selected.code)}
-            >
-              {!account ? t.loginToRecord : saving ? t.saving : visitedCountries.includes(selected.code) ? t.cancelVisit : t.recordVisit}
-            </button>
             {savedPlaces.some(place => place.countryCode === selected.code) && <div className="country-place-list">
               <strong>{language === 'ko' ? '기록한 위치' : 'Saved places'}</strong>
               {savedPlaces.filter(place => place.countryCode === selected.code).map(place => <div className={`country-place-row${activePlaceId === place.id ? ' active' : ''}`} key={place.id}>

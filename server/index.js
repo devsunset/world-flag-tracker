@@ -271,9 +271,22 @@ async function startServer() {
 
   app.delete('/api/places/:placeId', requireUser, async (req, res) => {
     try {
-      await places.deleteOne({ _id: req.params.placeId, userId: req.account._id });
-      const records = await places.find({ userId: req.account._id }).sort({ createdAt: 1 }).toArray();
-      res.json({ places: records.map(({ _id, userId, ...place }) => ({ id: _id, ...place })) });
+      const place = await places.findOne({ _id: req.params.placeId, userId: req.account._id });
+      if (place) {
+        await places.deleteOne({ _id: place._id, userId: req.account._id });
+        const remainingCountryPlaces = await places.countDocuments({ userId: req.account._id, countryCode: place.countryCode });
+        if (remainingCountryPlaces === 0) {
+          await visits.updateOne({ _id: req.account._id }, { $pull: { visited: place.countryCode }, $set: { updatedAt: new Date() } });
+        }
+      }
+      const [records, visitRecord] = await Promise.all([
+        places.find({ userId: req.account._id }).sort({ createdAt: 1 }).toArray(),
+        visits.findOne({ _id: req.account._id }),
+      ]);
+      res.json({
+        places: records.map(({ _id, userId, ...place }) => ({ id: _id, ...place })),
+        visited: visitRecord?.visited ?? [],
+      });
     } catch (error) { reportDatabaseError(res, error); }
   });
 
