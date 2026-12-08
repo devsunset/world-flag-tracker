@@ -67,9 +67,11 @@ async function startServer() {
   const accounts = database.collection('accounts');
   const sessions = database.collection('sessions');
   const visits = database.collection('visits');
+  const places = database.collection('places');
   const legacyClaims = database.collection('migrationClaims');
   await accounts.createIndex({ username: 1 }, { unique: true });
   await sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+  await places.createIndex({ userId: 1, createdAt: 1 });
 
   async function requireUser(req, res, next) {
     try {
@@ -198,6 +200,46 @@ async function startServer() {
       await visits.updateOne({ _id: req.account._id }, { $pull: { visited: countryCode }, $set: { updatedAt: new Date() } });
       const record = await visits.findOne({ _id: req.account._id });
       res.json({ visited: record?.visited ?? [] });
+    } catch (error) { reportDatabaseError(res, error); }
+  });
+
+  app.get('/api/places', requireUser, async (req, res) => {
+    try {
+      const records = await places.find({ userId: req.account._id }).sort({ createdAt: 1 }).toArray();
+      res.json({ places: records.map(({ _id, userId, ...place }) => ({ id: _id, ...place })) });
+    } catch (error) { reportDatabaseError(res, error); }
+  });
+
+  app.post('/api/places', requireUser, async (req, res) => {
+    const countryCode = typeof req.body?.countryCode === 'string' ? req.body.countryCode.toUpperCase() : '';
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    const longitude = Number(req.body?.longitude);
+    const latitude = Number(req.body?.latitude);
+    if (!/^[A-Z]{3}$/.test(countryCode)) return res.status(400).json({ error: '국가 코드는 영문 대문자 3자리여야 합니다.' });
+    if (!name || name.length > 80) return res.status(400).json({ error: '장소 이름은 1~80자로 입력해 주세요.' });
+    if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180 || !Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
+      return res.status(400).json({ error: '지도 좌표를 확인해 주세요.' });
+    }
+    try {
+      const record = { _id: crypto.randomUUID(), userId: req.account._id, countryCode, name, longitude, latitude, createdAt: new Date() };
+      await places.insertOne(record);
+      await visits.updateOne({ _id: req.account._id }, { $addToSet: { visited: countryCode }, $set: { updatedAt: new Date() } }, { upsert: true });
+      const [records, visitRecord] = await Promise.all([
+        places.find({ userId: req.account._id }).sort({ createdAt: 1 }).toArray(),
+        visits.findOne({ _id: req.account._id }),
+      ]);
+      res.status(201).json({
+        places: records.map(({ _id, userId, ...place }) => ({ id: _id, ...place })),
+        visited: visitRecord?.visited ?? [],
+      });
+    } catch (error) { reportDatabaseError(res, error); }
+  });
+
+  app.delete('/api/places/:placeId', requireUser, async (req, res) => {
+    try {
+      await places.deleteOne({ _id: req.params.placeId, userId: req.account._id });
+      const records = await places.find({ userId: req.account._id }).sort({ createdAt: 1 }).toArray();
+      res.json({ places: records.map(({ _id, userId, ...place }) => ({ id: _id, ...place })) });
     } catch (error) { reportDatabaseError(res, error); }
   });
 

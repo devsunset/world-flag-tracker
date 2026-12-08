@@ -54,6 +54,7 @@ const TEXT = {
     authLoading:'지도와 기록을 준비하는 중…', serverUnavailable:'로그인 서버에 연결할 수 없습니다.', nickname:'여행자 별칭', profileSaveError:'별칭을 저장하지 못했습니다.', visitLoadError:'방문 기록을 불러오지 못했어요. 다시 시도해 주세요.', visitSaveError:'방문 기록을 저장하지 못했어요.',
     authClose:'로그인 창 닫기', loginTitle:'로그인하고 여행을 기록해요', signupTitle:'여행 기록을 시작해요', loginIntro:'로그인해 여행 기록을 이어서 확인하세요.', signupIntro:'가입해 방문 기록과 랭킹을 시작하세요.', accountMenu:'계정 메뉴', travelerNickname:'여행자 별칭', leaderboardName:'랭킹에 표시할 이름', username:'아이디', usernamePlaceholder:'영문, 숫자, 밑줄 3~20자', password:'비밀번호', passwordPlaceholder:'비밀번호를 입력해 주세요', passwordRulePlaceholder:'대문자·숫자·특수문자 포함', passwordRules:'비밀번호 조건', passwordAgain:'비밀번호 확인', passwordAgainPlaceholder:'비밀번호를 다시 입력해 주세요', processing:'처리 중…', createAccount:'계정 만들기', passwordCriteria:'비밀번호 조건을 모두 충족해 주세요.', passwordMismatch:'비밀번호가 서로 다릅니다.', requestFailed:'요청을 처리하지 못했습니다.', loginUnavailable:'로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.',
     mapLabel:'세계 지도', rankingLabel:'여행자 랭킹', language:'언어', themeLabel:'화면 색상', themeDark:'다크', themeLight:'밝은색', themeOcean:'바다색', themeForest:'숲색',
+    addPlace:'방문 위치 추가', pickPlace:'지도에서 위치를 선택하세요', pickPlaceHint:'방문한 도시나 장소를 찍어 주세요.', placeName:'도시·장소 이름', placeNamePlaceholder:'예: 서울, 경복궁', savePlace:'위치 저장', cancel:'취소', placeRequired:'도시나 장소 이름을 입력해 주세요.', placeSaveError:'위치를 저장하지 못했어요.', noPlaces:'저장된 방문 위치가 없습니다.', removePlace:'위치 삭제', coordinate:'좌표',
   },
   en: {
     tagline:'Mark the countries you have visited', map:'My Map', ranking:'Traveler Ranking', guest:'Browsing as a guest', login:'Log in', signup:'Sign up', save:'Save', saving:'Saving…', saveName:'Edit name', logout:'Log out', profileLoading:'Loading profile',
@@ -64,6 +65,7 @@ const TEXT = {
     authLoading:'Preparing your map and records…', serverUnavailable:'Could not connect to the login server.', nickname:'Display name', profileSaveError:'Could not save your display name.', visitLoadError:'Could not load your travel records. Please try again.', visitSaveError:'Could not save your travel records.',
     authClose:'Close login dialog', loginTitle:'Log in to track your travels', signupTitle:'Start tracking your travels', loginIntro:'Log in to continue viewing your travel records.', signupIntro:'Create an account to save visits and join the ranking.', accountMenu:'Account menu', travelerNickname:'Display name', leaderboardName:'Name shown in rankings', username:'Username', usernamePlaceholder:'3–20 letters, numbers, or underscores', password:'Password', passwordPlaceholder:'Enter your password', passwordRulePlaceholder:'Uppercase, number, and symbol required', passwordRules:'Password requirements', passwordAgain:'Confirm password', passwordAgainPlaceholder:'Enter your password again', processing:'Processing…', createAccount:'Create account', passwordCriteria:'Please meet all password requirements.', passwordMismatch:'Passwords do not match.', requestFailed:'The request could not be completed.', loginUnavailable:'Could not log in. Please try again shortly.',
     mapLabel:'World map', rankingLabel:'Traveler ranking', language:'Language', themeLabel:'Theme', themeDark:'Dark', themeLight:'Light', themeOcean:'Ocean', themeForest:'Forest',
+    addPlace:'Add visited place', pickPlace:'Choose a location on the map', pickPlaceHint:'Click the city or place you visited.', placeName:'City or place name', placeNamePlaceholder:'e.g. Seoul, Gyeongbokgung Palace', savePlace:'Save location', cancel:'Cancel', placeRequired:'Enter a city or place name.', placeSaveError:'Could not save the location.', noPlaces:'No saved locations for this country.', removePlace:'Remove location', coordinate:'Coordinates',
   },
 } as const
 
@@ -83,6 +85,8 @@ function localizedApiError(message: string | undefined, language: Language) {
     '비밀번호에 영문 대문자, 숫자, 특수문자를 각각 1개 이상 포함해 주세요.': 'Password must include an uppercase letter, a number, and a symbol.',
     '이미 사용 중인 아이디입니다.': 'That username is already taken.', '아이디 또는 비밀번호를 확인해 주세요.': 'Check your username and password.',
     '국가 코드는 영문 대문자 3자리여야 합니다.': 'Country code must contain three uppercase letters.',
+    '장소 이름은 1~80자로 입력해 주세요.': 'Place name must be 1–80 characters.',
+    '지도 좌표를 확인해 주세요.': 'Check the map coordinates.',
   }
   return messages[message] ?? message
 }
@@ -96,6 +100,7 @@ type Country = {
 type CountryCollection = GeoJSON.FeatureCollection<GeoJSON.Geometry, Record<string, unknown>>
 type RankedTraveler = { userId: string; username: string; displayName: string; visitedCount: number }
 type Account = { id: string; username: string; displayName: string }
+type SavedPlace = { id: string; countryCode: string; name: string; longitude: number; latitude: number; createdAt?: string }
 
 function attachCountryLayers(
   mapInstance: maplibregl.Map,
@@ -200,7 +205,7 @@ function browserCountryCode() {
   return 'KR'
 }
 
-function focusMapOnCountry(mapInstance: maplibregl.Map, collection: CountryCollection, alpha2: string) {
+function focusMapOnCountry(mapInstance: maplibregl.Map, collection: CountryCollection, alpha2: string, zoom = 1.35) {
   const feature = collection.features.find(item => item.properties?.trackerAlpha2 === alpha2)
   if (!feature) return
 
@@ -218,7 +223,7 @@ function focusMapOnCountry(mapInstance: maplibregl.Map, collection: CountryColle
     if ('coordinates' in geometry) includeCoordinates(geometry.coordinates)
   })
   if (bounds.isEmpty()) return
-  mapInstance.easeTo({ center: bounds.getCenter(), zoom: 1.35, duration: 0 })
+  mapInstance.easeTo({ center: bounds.getCenter(), zoom, duration: zoom === 1.35 ? 0 : 750 })
 }
 
 function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, setTheme }: { account: Account | null; onLogout: () => void; onLogin: (mode?: 'login' | 'register') => void; language: Language; setLanguage: (value: Language) => void; theme: Theme; setTheme: (value: Theme) => void }) {
@@ -229,13 +234,21 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   const map = useRef<maplibregl.Map | null>(null)
   const dokdoMarker = useRef<maplibregl.Marker | null>(null)
   const visitMarkers = useRef(new Map<string, maplibregl.Marker>())
+  const placeMarkers = useRef(new Map<string, maplibregl.Marker>())
+  const placePickModeRef = useRef(false)
   const countryCollection = useRef<CountryCollection | null>(null)
   const visitedCodesRef = useRef(new Set<string>())
   const selectedCountryRef = useRef<string | null>(null)
   const projectionRef = useRef<ProjectionType>('globe')
   const [countries, setCountries] = useState<Country[]>([])
   const [visitedCountries, setVisitedCountries] = useState<string[]>([])
+  const [savedPlaces, setSavedPlaces] = useState<SavedPlace[]>([])
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null)
+  const [placePickMode, setPlacePickMode] = useState(false)
+  const [pendingPlace, setPendingPlace] = useState<{ countryCode: string; longitude: number; latitude: number } | null>(null)
+  const [placeNameDraft, setPlaceNameDraft] = useState('')
+  const [savingPlace, setSavingPlace] = useState(false)
+  const [activePlaceId, setActivePlaceId] = useState<string | null>(null)
   const [mapStyleId, setMapStyleId] = useState<MapStyleId>('liberty')
   const [projection, setProjection] = useState<ProjectionType>('globe')
   const [search, setSearch] = useState('')
@@ -265,6 +278,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   const visitedCount = visitedCountries.length
   visitedCodesRef.current = new Set(visitedCountries)
   selectedCountryRef.current = selectedCountry
+  placePickModeRef.current = placePickMode
 
   useEffect(() => {
     setProfileName(account?.displayName ?? '')
@@ -276,20 +290,25 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     const controller = new AbortController()
     if (!account) {
       setVisitedCountries([])
+      setSavedPlaces([])
       setPersistenceStatus('ready')
       setRecordError('')
       return () => controller.abort()
     }
     setPersistenceStatus('loading')
     setRecordError('')
-    fetch('/api/visits', { signal: controller.signal })
-      .then(async response => {
-        if (!response.ok) throw new Error(`${t.errorFooter} (${response.status})`)
-        return response.json() as Promise<{ visited?: unknown }>
+    Promise.all([
+      fetch('/api/visits', { signal: controller.signal }),
+      fetch('/api/places', { signal: controller.signal }),
+    ])
+      .then(async ([visitsResponse, placesResponse]) => {
+        if (!visitsResponse.ok || !placesResponse.ok) throw new Error(`${t.errorFooter}`)
+        return Promise.all([visitsResponse.json(), placesResponse.json()]) as Promise<[{ visited?: unknown }, { places?: unknown }]>
       })
-      .then(data => {
-        if (!Array.isArray(data.visited)) throw new Error(t.visitLoadError)
-        setVisitedCountries(data.visited.filter((code): code is string => typeof code === 'string' && /^[A-Z]{3}$/.test(code)))
+      .then(([visitData, placeData]) => {
+        if (!Array.isArray(visitData.visited) || !Array.isArray(placeData.places)) throw new Error(t.visitLoadError)
+        setVisitedCountries(visitData.visited.filter((code): code is string => typeof code === 'string' && /^[A-Z]{3}$/.test(code)))
+        setSavedPlaces(placeData.places.filter((place): place is SavedPlace => Boolean(place && typeof place.id === 'string' && typeof place.countryCode === 'string' && typeof place.name === 'string' && Number.isFinite(place.longitude) && Number.isFinite(place.latitude))))
         setPersistenceStatus('ready')
       })
       .catch(error => {
@@ -397,8 +416,22 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         if (!countryCollection.current) setCountryStatus('error')
       }
     })
-    mapInstance.on('click', COUNTRY_FILL_ID, event => {
-      const code = event.features?.[0]?.properties?.trackerCode
+    mapInstance.on('click', event => {
+      const feature = mapInstance.queryRenderedFeatures(event.point, { layers: [COUNTRY_FILL_ID] })[0]
+      const code = feature?.properties?.trackerCode
+      if (placePickModeRef.current) {
+        if (typeof code !== 'string') {
+          setRecordError(language === 'ko' ? '국가 안의 땅을 눌러 위치를 선택해 주세요.' : 'Choose a point on land within a country.')
+          return
+        }
+        setSelectedCountry(code)
+        setPendingPlace({ countryCode: code, longitude: event.lngLat.lng, latitude: event.lngLat.lat })
+        setPlaceNameDraft('')
+        setPlacePickMode(false)
+        placePickModeRef.current = false
+        setRecordError('')
+        return
+      }
       if (typeof code === 'string') setSelectedCountry(code)
     })
     mapInstance.on('mouseenter', COUNTRY_FILL_ID, () => { mapInstance.getCanvas().style.cursor = 'pointer' })
@@ -410,6 +443,12 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
       map.current = null
     }
   }, [])
+
+  useEffect(() => {
+    const mapInstance = map.current
+    if (!mapInstance) return
+    mapInstance.getCanvasContainer().style.cursor = placePickMode ? 'crosshair' : ''
+  }, [placePickMode])
 
   useEffect(() => {
     const mapInstance = map.current
@@ -459,6 +498,52 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
 
   useEffect(() => {
     const mapInstance = map.current
+    if (!mapInstance || countryStatus !== 'ready') return
+    const currentIds = new Set(savedPlaces.map(place => place.id))
+    for (const [id, marker] of placeMarkers.current) {
+      if (!currentIds.has(id)) {
+        marker.remove()
+        placeMarkers.current.delete(id)
+      }
+    }
+    for (const place of savedPlaces) {
+      const country = countryByCode.get(place.countryCode)
+      const currentMarker = placeMarkers.current.get(place.id)
+      if (currentMarker) {
+        const element = currentMarker.getElement()
+        const placeDescription = `${place.name} · ${country ? countryDisplayName(country.alpha2, country.name, language) : place.countryCode}`
+        element.title = placeDescription
+        element.setAttribute('aria-label', placeDescription)
+        const existingLabel = element.querySelector('.saved-place-label')
+        if (existingLabel) existingLabel.textContent = place.name
+        continue
+      }
+      const markerElement = document.createElement('button')
+      markerElement.type = 'button'
+      markerElement.className = 'saved-place-marker'
+      markerElement.setAttribute('aria-label', `${place.name}, ${country ? countryDisplayName(country.alpha2, country.name, language) : place.countryCode}`)
+      markerElement.title = `${place.name} · ${country ? countryDisplayName(country.alpha2, country.name, language) : place.countryCode}`
+      const pin = document.createElement('span')
+      pin.className = 'saved-place-pin'
+      pin.setAttribute('aria-hidden', 'true')
+      const label = document.createElement('span')
+      label.className = 'saved-place-label'
+      label.textContent = place.name
+      markerElement.append(pin, label)
+      markerElement.addEventListener('click', event => {
+        event.stopPropagation()
+        setSelectedCountry(place.countryCode)
+        setActivePlaceId(place.id)
+      })
+      const marker = new maplibregl.Marker({ element: markerElement, anchor: 'bottom' })
+        .setLngLat([place.longitude, place.latitude])
+        .addTo(mapInstance)
+      placeMarkers.current.set(place.id, marker)
+    }
+  }, [savedPlaces, countries, countryByCode, countryStatus, language])
+
+  useEffect(() => {
+    const mapInstance = map.current
     if (!mapInstance || mapStatus !== 'ready') return
     dokdoMarker.current?.remove()
 
@@ -499,6 +584,51 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
       setPersistenceStatus('error')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const savePlace = async () => {
+    if (!account) return onLogin('login')
+    const name = placeNameDraft.trim()
+    if (!pendingPlace || !name) {
+      setRecordError(t.placeRequired)
+      return
+    }
+    setSavingPlace(true)
+    setRecordError('')
+    try {
+      const response = await fetch('/api/places', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...pendingPlace, name }),
+      })
+      const data = await response.json() as { places?: SavedPlace[]; visited?: string[]; error?: string }
+      if (!response.ok || !Array.isArray(data.places) || !Array.isArray(data.visited)) {
+        throw new Error(localizedApiError(data.error, language) || t.placeSaveError)
+      }
+      setSavedPlaces(data.places)
+      setVisitedCountries(data.visited)
+      setActivePlaceId(data.places.length ? data.places[data.places.length - 1].id : null)
+      const mapInstance = map.current
+      if (mapInstance) mapInstance.easeTo({ center: [pendingPlace.longitude, pendingPlace.latitude], zoom: Math.max(mapInstance.getZoom(), 5), duration: 650 })
+      setPendingPlace(null)
+      setPlaceNameDraft('')
+    } catch (error) {
+      setRecordError(error instanceof Error ? error.message : t.placeSaveError)
+    } finally {
+      setSavingPlace(false)
+    }
+  }
+
+  const deletePlace = async (placeId: string) => {
+    try {
+      const response = await fetch(`/api/places/${encodeURIComponent(placeId)}`, { method: 'DELETE' })
+      const data = await response.json() as { places?: SavedPlace[]; error?: string }
+      if (!response.ok || !Array.isArray(data.places)) throw new Error(localizedApiError(data.error, language) || t.placeSaveError)
+      setSavedPlaces(data.places)
+      if (activePlaceId === placeId) setActivePlaceId(null)
+    } catch (error) {
+      setRecordError(error instanceof Error ? error.message : t.placeSaveError)
     }
   }
 
@@ -673,14 +803,35 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
 
         {mapStatus === 'loading' && <div className="map-message">{t.mapLoading}</div>}
         {mapStatus === 'error' && <div className="map-message error-message">{t.mapError}</div>}
-        {selected && (
+        {placePickMode && <div className="place-pick-banner" role="status">
+          <span><strong>{t.pickPlace}</strong><small>{t.pickPlaceHint}</small></span>
+          <button type="button" onClick={() => setPlacePickMode(false)}>{t.cancel}</button>
+        </div>}
+        {selected && pendingPlace && pendingPlace.countryCode === selected.code && (
+          <article className="place-editor">
+            <button type="button" className="detail-close" onClick={() => setPendingPlace(null)} aria-label={t.cancel}>×</button>
+            <h3>{t.addPlace} · {countryDisplayName(selected.alpha2, selected.name, language)}</h3>
+            <p>{t.coordinate}: {pendingPlace.latitude.toFixed(5)}, {pendingPlace.longitude.toFixed(5)}</p>
+            <label>{t.placeName}<input autoFocus maxLength={80} value={placeNameDraft} placeholder={t.placeNamePlaceholder} onChange={event => setPlaceNameDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') void savePlace() }} /></label>
+            <div className="place-editor-actions"><button type="button" className="place-cancel-button" onClick={() => setPendingPlace(null)}>{t.cancel}</button><button type="button" className="place-save-button" disabled={savingPlace || !placeNameDraft.trim()} onClick={() => void savePlace()}>{savingPlace ? t.saving : t.savePlace}</button></div>
+          </article>
+        )}
+        {selected && !pendingPlace && (
           <article className="country-detail">
-            <button type="button" className="detail-close" onClick={() => setSelectedCountry(null)} aria-label={t.deselect}>×</button>
+            <button type="button" className="detail-close" onClick={() => { setSelectedCountry(null); setActivePlaceId(null) }} aria-label={t.deselect}>×</button>
             <CountryFlag className="detail-flag" alpha2={selected.alpha2} />
             <div className="detail-copy">
               <h2>{countryDisplayName(selected.alpha2, selected.name, language)}</h2>
               <p>{selected.code} · {visitedCountries.includes(selected.code) ? t.visitedCountry : t.notVisitedCountry}</p>
             </div>
+            <button type="button" className="add-place-button" onClick={() => {
+              if (!account) { onLogin('login'); return }
+              setRecordError('')
+              setPlacePickMode(true)
+              setPendingPlace(null)
+              setActivePlaceId(null)
+              if (countryCollection.current && map.current) focusMapOnCountry(map.current, countryCollection.current, selected.alpha2, 4)
+            }}>{t.addPlace}</button>
             <button
               type="button"
               className={`visit-button${visitedCountries.includes(selected.code) ? ' remove-visit' : ''}`}
@@ -689,6 +840,13 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
             >
               {!account ? t.loginToRecord : saving ? t.saving : visitedCountries.includes(selected.code) ? t.cancelVisit : t.recordVisit}
             </button>
+            {savedPlaces.some(place => place.countryCode === selected.code) && <div className="country-place-list">
+              <strong>{language === 'ko' ? '기록한 위치' : 'Saved places'}</strong>
+              {savedPlaces.filter(place => place.countryCode === selected.code).map(place => <div className={`country-place-row${activePlaceId === place.id ? ' active' : ''}`} key={place.id}>
+                <button type="button" className="country-place-name" onClick={() => { setActivePlaceId(place.id); map.current?.easeTo({ center: [place.longitude, place.latitude], zoom: Math.max(5, map.current.getZoom()), duration: 650 }) }}>{place.name}<small>{place.latitude.toFixed(3)}, {place.longitude.toFixed(3)}</small></button>
+                <button type="button" className="country-place-delete" aria-label={`${t.removePlace}: ${place.name}`} onClick={() => void deletePlace(place.id)}>×</button>
+              </div>)}
+            </div>}
           </article>
         )}
       </section> : <section className="ranking-panel" aria-label={t.rankingLabel}>
