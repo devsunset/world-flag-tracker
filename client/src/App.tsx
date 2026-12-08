@@ -547,10 +547,6 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
           </div>
         </div>
 
-        <div className="map-legend">
-          <span><i className="legend-swatch visited-swatch" />방문 완료</span>
-          <span><i className="legend-swatch selected-swatch" />선택한 국가</span>
-        </div>
         {mapStatus === 'loading' && <div className="map-message">지도를 불러오는 중…</div>}
         {mapStatus === 'error' && <div className="map-message error-message">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>}
         {selected && (
