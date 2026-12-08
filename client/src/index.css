@@ -92,8 +92,9 @@ button { color: inherit; }
 .status-dot.status-offline { background: #ed9c62; box-shadow: 0 0 9px #ed9c6266; }
 .logout-button { margin-left: 2px; color: #aebbd0 !important; }
 .map-panel { position: relative; flex: 1; min-width: 0; background: #0d1728; }
+.map-panel[hidden] { display: none; }
 .traveler-map-banner { position: absolute; z-index: 8; top: 17px; right: 78px; display: flex; align-items: center; gap: 12px; max-width: min(390px,calc(100% - 100px)); padding: 8px 9px 8px 12px; border: 1px solid #516b91; border-radius: 11px; background: #101b2cf2; box-shadow: 0 8px 24px #0007; color: #eef4ff; font-size: 10px; font-weight: 700; }
-.traveler-map-banner > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.traveler-map-banner > span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .traveler-map-banner small { margin-left: 5px; color: #92a5bf; font-size: 9px; font-weight: 500; }
 .traveler-map-banner button { flex: 0 0 auto; padding: 7px 9px; border: 1px solid #688ce0; border-radius: 7px; background: #5576cb; color: #fff; cursor: pointer; font: inherit; font-size: 9px; }
 .traveler-map-status { position: absolute; z-index: 8; top: 70px; right: 78px; max-width: min(390px,calc(100% - 100px)); padding: 8px 11px; border: 1px solid #425b7c; border-radius: 8px; background: #101b2cf2; color: #d6e4fa; font-size: 10px; }

@@ -47,7 +47,7 @@ type Theme = 'dark' | 'light' | 'ocean' | 'forest'
 const TEXT = {
   ko: {
     tagline:'다녀온 나라를 지도에 기록하세요', map:'내 지도', ranking:'여행자 랭킹', guest:'게스트로 둘러보는 중', login:'로그인', signup:'가입', save:'저장', saving:'저장 중…', saveName:'별칭 변경', logout:'나가기', profileLoading:'프로필 불러오는 중',
-    travelMap:'MY TRAVEL MAP', travelerMapEyebrow:'TRAVELER MAP', returnToMyMap:'내 지도 보기', travelStats:'방문 현황', visitedCountries:'방문 국가', visitedRegions:'방문 지역', countries:'개국', countryList:'국가 목록', countryCount:'개 국가', loading:'불러오는 중', search:'국가명 또는 코드 검색', clearSearch:'검색 지우기', countryLoading:'세계 국가 정보를 불러오고 있어요…', countryError:'국가 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.', noResults:'검색 결과가 없습니다.', visited:'방문 완료', unvisited:'미방문',
+    travelMap:'MY TRAVEL MAP', travelerMapEyebrow:'TRAVELER MAP', returnToMyMap:'내 지도 보기', returnToRanking:'랭킹으로', travelStats:'방문 현황', visitedCountries:'방문 국가', visitedRegions:'방문 지역', countries:'개국', countryList:'국가 목록', countryCount:'개 국가', loading:'불러오는 중', search:'국가명 또는 코드 검색', clearSearch:'검색 지우기', countryLoading:'세계 국가 정보를 불러오고 있어요…', countryError:'국가 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.', noResults:'검색 결과가 없습니다.', visited:'방문 완료', unvisited:'미방문',
     guestFooter:'게스트 모드 · 기록하려면 로그인하세요', readyFooter:'방문 기록이 준비됐어요', loadingFooter:'방문 기록을 불러오는 중', errorFooter:'방문 기록을 불러오지 못했어요', retry:'다시 연결',
     surface:'지도 표면', surfaceAria:'지도 표면 방식', style:'지도 스타일', styleAria:'지도 스타일', mapLoading:'지도를 불러오는 중…', mapError:'지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.', deselect:'선택 해제', visitedCountry:'방문한 국가', notVisitedCountry:'아직 방문하지 않은 국가', loginToRecord:'로그인 후 기록', cancelVisit:'방문 기록 취소', recordVisit:'방문 기록하기',
     explorers:'WORLD EXPLORERS', rankingTitle:'세계를 가장 많이 여행한 사람', rankingSubtitle:'기록된 방문 국가 수로 보는 여행자 순위', participants:'참여 여행자', firstTraveler:'첫 여행자 기록을 기다리고 있어요', rankingPrompt:'내 지도에 방문한 나라를 기록하면 랭킹에 참여할 수 있어요.', recordOnMap:'내 지도에서 기록하기', me:'나', rankingNote:'계정에 저장된 방문 기록을 기준으로 순위를 집계합니다.', openTravelerMap:'여행자 지도 보기', sortRankings:'정렬 기준', sortMostCountries:'방문 국가 많은 순', sortFewestCountries:'방문 국가 적은 순', sortName:'이름순', previousPage:'이전', nextPage:'다음', pageOf:'{current} / {total} 페이지', pageSize:'페이지당', travelerMapLoading:'여행자 지도를 불러오는 중…', travelerMapError:'여행자 지도를 불러오지 못했어요.',
@@ -58,7 +58,7 @@ const TEXT = {
   },
   en: {
     tagline:'Mark the countries you have visited', map:'My Map', ranking:'Traveler Ranking', guest:'Browsing as a guest', login:'Log in', signup:'Sign up', save:'Save', saving:'Saving…', saveName:'Edit name', logout:'Log out', profileLoading:'Loading profile',
-    travelMap:'MY TRAVEL MAP', travelerMapEyebrow:'TRAVELER MAP', returnToMyMap:'My map', travelStats:'Travel stats', visitedCountries:'Countries', visitedRegions:'Places', countries:'countries', countryList:'Countries', countryCount:'countries', loading:'Loading', search:'Search by country or code', clearSearch:'Clear search', countryLoading:'Loading countries…', countryError:'Could not load countries. Check your connection and refresh.', noResults:'No results found.', visited:'Visited', unvisited:'Not visited',
+    travelMap:'MY TRAVEL MAP', travelerMapEyebrow:'TRAVELER MAP', returnToMyMap:'My map', returnToRanking:'Rankings', travelStats:'Travel stats', visitedCountries:'Countries', visitedRegions:'Places', countries:'countries', countryList:'Countries', countryCount:'countries', loading:'Loading', search:'Search by country or code', clearSearch:'Clear search', countryLoading:'Loading countries…', countryError:'Could not load countries. Check your connection and refresh.', noResults:'No results found.', visited:'Visited', unvisited:'Not visited',
     guestFooter:'Guest mode · Log in to save your travels', readyFooter:'Your travel records are ready', loadingFooter:'Loading travel records', errorFooter:'Could not load travel records', retry:'Retry',
     surface:'Projection', surfaceAria:'Map projection', style:'Map style', styleAria:'Map style', mapLoading:'Loading map…', mapError:'Could not load the map. Check your connection.', deselect:'Clear selection', visitedCountry:'Visited', notVisitedCountry:'Not visited yet', loginToRecord:'Log in to save', cancelVisit:'Remove visit', recordVisit:'Mark as visited',
     explorers:'WORLD EXPLORERS', rankingTitle:'Most traveled explorers', rankingSubtitle:'Ranked by the number of countries recorded', participants:'Travelers', firstTraveler:'Waiting for the first traveler', rankingPrompt:'Mark countries on your map to join the ranking.', recordOnMap:'Add visits on my map', me:'Me', rankingNote:'Rankings are based on visits saved to each account.', openTravelerMap:'View traveler map', sortRankings:'Sort by', sortMostCountries:'Most countries', sortFewestCountries:'Fewest countries', sortName:'Name', previousPage:'Previous', nextPage:'Next', pageOf:'Page {current} of {total}', pageSize:'Per page', travelerMapLoading:'Loading traveler map…', travelerMapError:'Could not load the traveler map.',
@@ -536,6 +536,13 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   }, [])
 
   useEffect(() => {
+    if (activeView !== 'map' || !map.current) return
+    const mapInstance = map.current
+    const frame = window.requestAnimationFrame(() => mapInstance.resize())
+    return () => window.cancelAnimationFrame(frame)
+  }, [activeView])
+
+  useEffect(() => {
     const mapInstance = map.current
     if (!mapInstance) return
     mapInstance.getCanvasContainer().style.cursor = placePickMode ? 'crosshair' : ''
@@ -933,9 +940,9 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         </footer>
       </aside>
 
-      {activeView === 'map' ? <section className="map-panel" aria-label={t.mapLabel}>
+      <section hidden={activeView !== 'map'} className="map-panel" aria-label={t.mapLabel}>
         <div ref={mapContainer} className="map-canvas" />
-        {viewingTraveler && <div className="traveler-map-banner"><span>{viewingTraveler.displayName}<small>({viewingTraveler.username})</small></span><button type="button" onClick={returnToMyMap}>{t.returnToMyMap}</button></div>}
+        {viewingTraveler && <div className="traveler-map-banner"><span>{viewingTraveler.displayName}<small>({viewingTraveler.username})</small></span><button type="button" onClick={() => setActiveView('ranking')}>{t.returnToRanking}</button><button type="button" onClick={returnToMyMap}>{t.returnToMyMap}</button></div>}
         {travelerMapLoading && <div className="traveler-map-status" role="status">{t.travelerMapLoading}</div>}
         {travelerMapError && <div className="traveler-map-status error-message" role="alert">{travelerMapError}</div>}
         {!viewingTraveler && !travelerMapLoading && !placePickMode && <div className="map-action-hint">{t.doubleClickHelp}</div>}
@@ -1031,7 +1038,8 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
             </div>}
           </article>
         )}
-      </section> : <section className="ranking-panel" aria-label={t.rankingLabel}>
+      </section>
+      {activeView === 'ranking' && <section className="ranking-panel" aria-label={t.rankingLabel}>
         <header className="ranking-header">
           <span className="ranking-kicker">WORLD EXPLORERS</span>
           <h2>{t.rankingTitle}</h2>
