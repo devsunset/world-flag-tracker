@@ -92,6 +92,12 @@ button { color: inherit; }
 .status-dot.status-offline { background: #ed9c62; box-shadow: 0 0 9px #ed9c6266; }
 .logout-button { margin-left: 2px; color: #aebbd0 !important; }
 .map-panel { position: relative; flex: 1; min-width: 0; background: #0d1728; }
+.traveler-map-banner { position: absolute; z-index: 8; top: 17px; right: 78px; display: flex; align-items: center; gap: 12px; max-width: min(390px,calc(100% - 100px)); padding: 8px 9px 8px 12px; border: 1px solid #516b91; border-radius: 11px; background: #101b2cf2; box-shadow: 0 8px 24px #0007; color: #eef4ff; font-size: 10px; font-weight: 700; }
+.traveler-map-banner > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.traveler-map-banner small { margin-left: 5px; color: #92a5bf; font-size: 9px; font-weight: 500; }
+.traveler-map-banner button { flex: 0 0 auto; padding: 7px 9px; border: 1px solid #688ce0; border-radius: 7px; background: #5576cb; color: #fff; cursor: pointer; font: inherit; font-size: 9px; }
+.traveler-map-status { position: absolute; z-index: 8; top: 70px; right: 78px; max-width: min(390px,calc(100% - 100px)); padding: 8px 11px; border: 1px solid #425b7c; border-radius: 8px; background: #101b2cf2; color: #d6e4fa; font-size: 10px; }
+.traveler-map-status.error-message { border-color: #793b46; color: #ffc3c7; }
 .ranking-panel { position: relative; flex: 1; min-width: 0; overflow: auto; padding: clamp(28px, 6vw, 80px); background: radial-gradient(ellipse at 50% -5%, #2a477170, transparent 47%), linear-gradient(145deg, #111d30, #0b1321 65%); }
 .ranking-header { position: relative; max-width: 820px; margin: 0 auto 34px; padding: 31px 33px; overflow: hidden; border: 1px solid #40567a; border-radius: 22px; background: linear-gradient(115deg, #1d3150eF, #1b2741eb 55%, #372d59dd); box-shadow: 0 22px 60px #040a1759, inset 0 1px #ffffff17; }
 .ranking-header::after { position: absolute; top: -65px; right: 28px; content: '✦'; color: #f5d88c45; font-size: 190px; line-height: 1; transform: rotate(16deg); }
@@ -100,8 +106,13 @@ button { color: inherit; }
 .ranking-header p { margin: 0; color: #a7b7ce; font-size: 12px; }
 .ranking-total { position: absolute; right: 28px; bottom: 29px; z-index: 1; color: #a8b8d0; font-size: 10px; }
 .ranking-total strong { margin-left: 6px; color: #fff; font-size: 16px; }
+.ranking-toolbar { display: flex; max-width: 820px; justify-content: flex-end; gap: 10px; margin: -16px auto 13px; }
+.ranking-toolbar label { display: flex; align-items: center; gap: 7px; color: #92a3bb; font-size: 9px; }
+.ranking-toolbar select { padding: 7px 26px 7px 9px; border: 1px solid #344761; border-radius: 8px; background: #152239; color: #dce7f7; font: inherit; font-size: 10px; }
 .ranking-list { display: flex; max-width: 820px; flex-direction: column; gap: 9px; margin: 0 auto; padding: 0; list-style: none; }
-.ranking-row { display: grid; grid-template-columns: 42px 40px minmax(80px, 1fr) auto; align-items: center; gap: 13px; padding: 13px 17px; border: 1px solid #293951; border-radius: 14px; background: linear-gradient(100deg, #162439e8, #121d2de8); box-shadow: 0 7px 20px #02071329; }
+.ranking-row { display: grid; grid-template-columns: 42px 40px minmax(80px, 1fr) auto; align-items: center; gap: 13px; padding: 13px 17px; border: 1px solid #293951; border-radius: 14px; background: linear-gradient(100deg, #162439e8, #121d2de8); box-shadow: 0 7px 20px #02071329; cursor: pointer; transition: border-color .15s,transform .15s,background .15s; }
+.ranking-row:hover { border-color: #5c80bd; transform: translateY(-1px); }
+.ranking-row:focus-visible { outline: 2px solid #78a7ed; outline-offset: 2px; }
 .ranking-row.is-me { border-color: #6277c7; background: linear-gradient(105deg, #263654, #252444); box-shadow: 0 0 0 1px #8398ff24, 0 10px 26px #060b1e50; }
 .rank-medal { display: grid; width: 36px; height: 36px; place-items: center; color: #7e90ab; font-size: 12px; font-weight: 800; }
 .rank-medal.rank-1, .rank-medal.rank-2, .rank-medal.rank-3 { font-size: 25px; filter: drop-shadow(0 3px 4px #0005); }
@@ -111,12 +122,16 @@ button { color: inherit; }
 .rank-name { display: flex; align-items: center; gap: 8px; overflow: hidden; color: #e2eaf6; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .rank-display-name { overflow: hidden; text-overflow: ellipsis; }
 .rank-username { color: #8293ad; font-size: 9px; font-weight: 500; }
-.rank-name small { padding: 3px 6px; border-radius: 5px; background: #5866a7; color: white; font-size: 8px; }
+.rank-name .rank-me { padding: 3px 6px; border-radius: 5px; background: #5866a7; color: white; font-size: 8px; }
+.rank-map-hint { margin-left: auto; padding-left: 8px; color: #87aaf0; font-size: 9px; font-weight: 600; }
 .rank-count { grid-column: 4; grid-row: 1; color: #c5d6f5; font-size: 18px; white-space: nowrap; }
 .rank-count small { margin-left: 4px; color: #8396b1; font-size: 9px; font-weight: 500; }
 .rank-progress { grid-column: 3 / 5; grid-row: 2; height: 4px; overflow: hidden; border-radius: 9px; background: #080f1c; }
 .rank-progress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #598ce4, #9f82fa); box-shadow: 0 0 9px #8c7bf899; }
 .ranking-note { max-width: 820px; margin: 17px auto 0; color: #75859d; font-size: 9px; text-align: right; }
+.ranking-pagination { display: flex; max-width: 820px; align-items: center; justify-content: center; gap: 15px; margin: 20px auto 0; color: #a8b8d0; font-size: 10px; }
+.ranking-pagination button { padding: 7px 11px; border: 1px solid #344761; border-radius: 8px; background: #152239; color: #dce7f7; cursor: pointer; font: inherit; }
+.ranking-pagination button:disabled { opacity: .42; cursor: default; }
 .ranking-empty { display: flex; max-width: 820px; flex-direction: column; align-items: center; margin: auto; padding: 55px 20px; border: 1px dashed #3b4f6b; border-radius: 18px; background: #131f32b5; text-align: center; }
 .ranking-empty > span { font-size: 37px; }
 .ranking-empty h3 { margin: 13px 0 6px; color: #e2eaf7; font-size: 15px; }
@@ -255,6 +270,9 @@ button { color: inherit; }
   .place-editor { right: 12px; bottom: 13px; left: 12px; width: calc(100% - 24px); padding: 15px; }
   .confirm-dialog { gap: 10px; padding: 17px; }
   .place-pick-banner { top: 10px; right: 10px; }
+  .traveler-map-banner { top: 10px; right: 66px; max-width: calc(100% - 80px); gap: 7px; padding: 6px 7px 6px 9px; }
+  .traveler-map-banner button { padding: 6px 7px; font-size: 8px; }
+  .traveler-map-status { top: 55px; right: 66px; max-width: calc(100% - 80px); }
   .map-action-hint { right: 12px; bottom: 96px; max-width: calc(100% - 24px); font-size: 9px; }
   .visit-button { padding: 9px 10px; font-size: 10px; }
   .map-control-panel { top: 10px; left: 10px; right: 70px; align-items: flex-start; flex-direction: column; gap: 8px; padding: 8px 9px; }
@@ -300,6 +318,10 @@ button { color: inherit; }
   .country-list { margin-top: 6px; }
   .country-row { margin: 1px 0; padding: 7px 8px; }
   .sidebar-footer { margin-top: 7px; padding-top: 8px; font-size: 9px; }
+  .rank-map-hint { font-size: 8px; }
+  .ranking-toolbar { justify-content: flex-start; flex-wrap: wrap; margin-top: -19px; }
+  .ranking-toolbar label { gap: 5px; font-size: 8px; }
+  .ranking-toolbar select { padding: 6px 20px 6px 7px; font-size: 9px; }
   .map-control-panel { top: 8px; left: 8px; right: 60px; gap: 6px; padding: 7px 8px; }
   .style-choice { min-width: 35px; }
   .style-choice-icon { width: 21px; height: 19px; }
@@ -338,6 +360,11 @@ button { color: inherit; }
 :root[data-theme] .ranking-header h2, :root[data-theme] .ranking-empty h3, :root[data-theme] .rank-name { color: var(--theme-text); }
 :root[data-theme] .ranking-header p, :root[data-theme] .ranking-total, :root[data-theme] .ranking-empty p, :root[data-theme] .ranking-note, :root[data-theme] .rank-username { color: var(--theme-muted); }
 :root[data-theme] .ranking-row.is-me { border-color: var(--theme-accent); background: var(--theme-selected); }
+:root[data-theme] .ranking-toolbar label { color: var(--theme-muted); }
+:root[data-theme] .ranking-toolbar select, :root[data-theme] .ranking-pagination button { border-color: var(--theme-border); background: var(--theme-input); color: var(--theme-text); }
+:root[data-theme] .rank-map-hint { color: var(--theme-accent); }
+:root[data-theme] .traveler-map-banner, :root[data-theme] .traveler-map-status { border-color: var(--theme-border); background: var(--theme-surface); color: var(--theme-text); }
+:root[data-theme] .traveler-map-banner small { color: var(--theme-muted); }
 :root[data-theme] .map-control-panel .projection-choices { border-color: var(--theme-border); background: var(--theme-input); }
 :root[data-theme] .projection-choice, :root[data-theme] .style-choice { color: var(--theme-muted); }
 :root[data-theme] .projection-choice.active, :root[data-theme] .style-choice.active { border-color: var(--theme-accent); background: var(--theme-selected); color: var(--theme-text); }

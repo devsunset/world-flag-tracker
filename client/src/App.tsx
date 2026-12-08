@@ -47,10 +47,10 @@ type Theme = 'dark' | 'light' | 'ocean' | 'forest'
 const TEXT = {
   ko: {
     tagline:'다녀온 나라를 지도에 기록하세요', map:'내 지도', ranking:'여행자 랭킹', guest:'게스트로 둘러보는 중', login:'로그인', signup:'가입', save:'저장', saving:'저장 중…', saveName:'별칭 변경', logout:'나가기', profileLoading:'프로필 불러오는 중',
-    travelMap:'MY TRAVEL MAP', travelStats:'방문 현황', visitedCountries:'방문 국가', visitedRegions:'방문 지역', countries:'개국', countryList:'국가 목록', countryCount:'개 국가', loading:'불러오는 중', search:'국가명 또는 코드 검색', clearSearch:'검색 지우기', countryLoading:'세계 국가 정보를 불러오고 있어요…', countryError:'국가 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.', noResults:'검색 결과가 없습니다.', visited:'방문 완료', unvisited:'미방문',
+    travelMap:'MY TRAVEL MAP', travelerMapEyebrow:'TRAVELER MAP', returnToMyMap:'내 지도 보기', travelStats:'방문 현황', visitedCountries:'방문 국가', visitedRegions:'방문 지역', countries:'개국', countryList:'국가 목록', countryCount:'개 국가', loading:'불러오는 중', search:'국가명 또는 코드 검색', clearSearch:'검색 지우기', countryLoading:'세계 국가 정보를 불러오고 있어요…', countryError:'국가 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.', noResults:'검색 결과가 없습니다.', visited:'방문 완료', unvisited:'미방문',
     guestFooter:'게스트 모드 · 기록하려면 로그인하세요', readyFooter:'방문 기록이 준비됐어요', loadingFooter:'방문 기록을 불러오는 중', errorFooter:'방문 기록을 불러오지 못했어요', retry:'다시 연결',
     surface:'지도 표면', surfaceAria:'지도 표면 방식', style:'지도 스타일', styleAria:'지도 스타일', mapLoading:'지도를 불러오는 중…', mapError:'지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.', deselect:'선택 해제', visitedCountry:'방문한 국가', notVisitedCountry:'아직 방문하지 않은 국가', loginToRecord:'로그인 후 기록', cancelVisit:'방문 기록 취소', recordVisit:'방문 기록하기',
-    explorers:'WORLD EXPLORERS', rankingTitle:'세계를 가장 많이 여행한 사람', rankingSubtitle:'기록된 방문 국가 수로 보는 여행자 순위', participants:'참여 여행자', firstTraveler:'첫 여행자 기록을 기다리고 있어요', rankingPrompt:'내 지도에 방문한 나라를 기록하면 랭킹에 참여할 수 있어요.', recordOnMap:'내 지도에서 기록하기', me:'나', rankingNote:'계정에 저장된 방문 기록을 기준으로 순위를 집계합니다.',
+    explorers:'WORLD EXPLORERS', rankingTitle:'세계를 가장 많이 여행한 사람', rankingSubtitle:'기록된 방문 국가 수로 보는 여행자 순위', participants:'참여 여행자', firstTraveler:'첫 여행자 기록을 기다리고 있어요', rankingPrompt:'내 지도에 방문한 나라를 기록하면 랭킹에 참여할 수 있어요.', recordOnMap:'내 지도에서 기록하기', me:'나', rankingNote:'계정에 저장된 방문 기록을 기준으로 순위를 집계합니다.', openTravelerMap:'여행자 지도 보기', sortRankings:'정렬 기준', sortMostCountries:'방문 국가 많은 순', sortFewestCountries:'방문 국가 적은 순', sortName:'이름순', previousPage:'이전', nextPage:'다음', pageOf:'{current} / {total} 페이지', pageSize:'페이지당', travelerMapLoading:'여행자 지도를 불러오는 중…', travelerMapError:'여행자 지도를 불러오지 못했어요.',
     authLoading:'지도와 기록을 준비하는 중…', serverUnavailable:'로그인 서버에 연결할 수 없습니다.', nickname:'여행자 별칭', profileSaveError:'별칭을 저장하지 못했습니다.', visitLoadError:'방문 기록을 불러오지 못했어요. 다시 시도해 주세요.', visitSaveError:'방문 기록을 저장하지 못했어요.',
     authClose:'로그인 창 닫기', loginTitle:'로그인하고 여행을 기록해요', signupTitle:'여행 기록을 시작해요', loginIntro:'로그인해 여행 기록을 이어서 확인하세요.', signupIntro:'가입해 방문 기록과 랭킹을 시작하세요.', accountMenu:'계정 메뉴', travelerNickname:'여행자 별칭', leaderboardName:'랭킹에 표시할 이름', username:'아이디', usernamePlaceholder:'영문, 숫자, 밑줄 3~20자', password:'비밀번호', passwordPlaceholder:'비밀번호를 입력해 주세요', passwordRulePlaceholder:'대문자·숫자·특수문자 포함', passwordRules:'비밀번호 조건', passwordAgain:'비밀번호 확인', passwordAgainPlaceholder:'비밀번호를 다시 입력해 주세요', processing:'처리 중…', createAccount:'계정 만들기', passwordCriteria:'비밀번호 조건을 모두 충족해 주세요.', passwordMismatch:'비밀번호가 서로 다릅니다.', requestFailed:'요청을 처리하지 못했습니다.', loginUnavailable:'로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.',
     mapLabel:'세계 지도', rankingLabel:'여행자 랭킹', language:'언어', themeLabel:'화면 색상', themeDark:'다크', themeLight:'밝은색', themeOcean:'바다색', themeForest:'숲색', doubleClickHelp:'지도 더블클릭 후 위치를 확인하고 저장하세요',
@@ -58,10 +58,10 @@ const TEXT = {
   },
   en: {
     tagline:'Mark the countries you have visited', map:'My Map', ranking:'Traveler Ranking', guest:'Browsing as a guest', login:'Log in', signup:'Sign up', save:'Save', saving:'Saving…', saveName:'Edit name', logout:'Log out', profileLoading:'Loading profile',
-    travelMap:'MY TRAVEL MAP', travelStats:'Travel stats', visitedCountries:'Countries', visitedRegions:'Places', countries:'countries', countryList:'Countries', countryCount:'countries', loading:'Loading', search:'Search by country or code', clearSearch:'Clear search', countryLoading:'Loading countries…', countryError:'Could not load countries. Check your connection and refresh.', noResults:'No results found.', visited:'Visited', unvisited:'Not visited',
+    travelMap:'MY TRAVEL MAP', travelerMapEyebrow:'TRAVELER MAP', returnToMyMap:'My map', travelStats:'Travel stats', visitedCountries:'Countries', visitedRegions:'Places', countries:'countries', countryList:'Countries', countryCount:'countries', loading:'Loading', search:'Search by country or code', clearSearch:'Clear search', countryLoading:'Loading countries…', countryError:'Could not load countries. Check your connection and refresh.', noResults:'No results found.', visited:'Visited', unvisited:'Not visited',
     guestFooter:'Guest mode · Log in to save your travels', readyFooter:'Your travel records are ready', loadingFooter:'Loading travel records', errorFooter:'Could not load travel records', retry:'Retry',
     surface:'Projection', surfaceAria:'Map projection', style:'Map style', styleAria:'Map style', mapLoading:'Loading map…', mapError:'Could not load the map. Check your connection.', deselect:'Clear selection', visitedCountry:'Visited', notVisitedCountry:'Not visited yet', loginToRecord:'Log in to save', cancelVisit:'Remove visit', recordVisit:'Mark as visited',
-    explorers:'WORLD EXPLORERS', rankingTitle:'Most traveled explorers', rankingSubtitle:'Ranked by the number of countries recorded', participants:'Travelers', firstTraveler:'Waiting for the first traveler', rankingPrompt:'Mark countries on your map to join the ranking.', recordOnMap:'Add visits on my map', me:'Me', rankingNote:'Rankings are based on visits saved to each account.',
+    explorers:'WORLD EXPLORERS', rankingTitle:'Most traveled explorers', rankingSubtitle:'Ranked by the number of countries recorded', participants:'Travelers', firstTraveler:'Waiting for the first traveler', rankingPrompt:'Mark countries on your map to join the ranking.', recordOnMap:'Add visits on my map', me:'Me', rankingNote:'Rankings are based on visits saved to each account.', openTravelerMap:'View traveler map', sortRankings:'Sort by', sortMostCountries:'Most countries', sortFewestCountries:'Fewest countries', sortName:'Name', previousPage:'Previous', nextPage:'Next', pageOf:'Page {current} of {total}', pageSize:'Per page', travelerMapLoading:'Loading traveler map…', travelerMapError:'Could not load the traveler map.',
     authLoading:'Preparing your map and records…', serverUnavailable:'Could not connect to the login server.', nickname:'Display name', profileSaveError:'Could not save your display name.', visitLoadError:'Could not load your travel records. Please try again.', visitSaveError:'Could not save your travel records.',
     authClose:'Close login dialog', loginTitle:'Log in to track your travels', signupTitle:'Start tracking your travels', loginIntro:'Log in to continue viewing your travel records.', signupIntro:'Create an account to save visits and join the ranking.', accountMenu:'Account menu', travelerNickname:'Display name', leaderboardName:'Name shown in rankings', username:'Username', usernamePlaceholder:'3–20 letters, numbers, or underscores', password:'Password', passwordPlaceholder:'Enter your password', passwordRulePlaceholder:'Uppercase, number, and symbol required', passwordRules:'Password requirements', passwordAgain:'Confirm password', passwordAgainPlaceholder:'Enter your password again', processing:'Processing…', createAccount:'Create account', passwordCriteria:'Please meet all password requirements.', passwordMismatch:'Passwords do not match.', requestFailed:'The request could not be completed.', loginUnavailable:'Could not log in. Please try again shortly.',
     mapLabel:'World map', rankingLabel:'Traveler ranking', language:'Language', themeLabel:'Theme', themeDark:'Dark', themeLight:'Light', themeOcean:'Ocean', themeForest:'Forest', doubleClickHelp:'Double-click the map, review the place, and confirm',
@@ -100,7 +100,15 @@ type Country = {
 type CountryCollection = GeoJSON.FeatureCollection<GeoJSON.Geometry, Record<string, unknown>>
 type RankedTraveler = { userId: string; username: string; displayName: string; visitedCount: number }
 type Account = { id: string; username: string; displayName: string }
-type SavedPlace = { id: string; countryCode: string; name: string; longitude: number; latitude: number; createdAt?: string }
+type PlaceNames = { ko: string; en: string }
+type SavedPlace = { id: string; countryCode: string; name?: string; nameKo?: string; nameEn?: string; longitude: number; latitude: number; createdAt?: string }
+type TravelerMap = { userId: string; username: string; displayName: string; visited: string[]; places: SavedPlace[] }
+
+function placeDisplayName(place: SavedPlace, language: Language) {
+  const localizedName = language === 'ko' ? place.nameKo : place.nameEn
+  const alternateName = language === 'ko' ? place.nameEn : place.nameKo
+  return localizedName?.trim() || alternateName?.trim() || place.name?.trim() || ''
+}
 
 function attachCountryLayers(
   mapInstance: maplibregl.Map,
@@ -243,19 +251,21 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   const visitMarkers = useRef(new Map<string, maplibregl.Marker>())
   const placeMarkers = useRef(new Map<string, maplibregl.Marker>())
   const placePickModeRef = useRef(false)
+  const viewOnlyRef = useRef(false)
   const placeLookupRequest = useRef(0)
   const languageRef = useRef(language)
   const countryCollection = useRef<CountryCollection | null>(null)
   const visitedCodesRef = useRef(new Set<string>())
   const selectedCountryRef = useRef<string | null>(null)
   const projectionRef = useRef<ProjectionType>('globe')
+  const travelerMapRequestRef = useRef(0)
   const [countries, setCountries] = useState<Country[]>([])
   const [visitedCountries, setVisitedCountries] = useState<string[]>([])
   const [savedPlaces, setSavedPlaces] = useState<SavedPlace[]>([])
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null)
   const [placePickMode, setPlacePickMode] = useState(false)
   const [pendingPlace, setPendingPlace] = useState<{ countryCode: string; longitude: number; latitude: number } | null>(null)
-  const [placeNameDraft, setPlaceNameDraft] = useState('')
+  const [placeNameDraft, setPlaceNameDraft] = useState<PlaceNames>({ ko: '', en: '' })
   const [placeLookupStatus, setPlaceLookupStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [savingPlace, setSavingPlace] = useState(false)
   const [activePlaceId, setActivePlaceId] = useState<string | null>(null)
@@ -277,6 +287,12 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   const [activeView, setActiveView] = useState<'map' | 'ranking'>('map')
   const [leaderboard, setLeaderboard] = useState<RankedTraveler[]>([])
   const [leaderboardError, setLeaderboardError] = useState('')
+  const [leaderboardSort, setLeaderboardSort] = useState<'most' | 'fewest' | 'name'>('most')
+  const [leaderboardPage, setLeaderboardPage] = useState(1)
+  const [leaderboardPageSize, setLeaderboardPageSize] = useState(10)
+  const [viewingTraveler, setViewingTraveler] = useState<TravelerMap | null>(null)
+  const [travelerMapLoading, setTravelerMapLoading] = useState(false)
+  const [travelerMapError, setTravelerMapError] = useState('')
 
   const countryByCode = useMemo(() => new Map(countries.map(country => [country.code, country])), [countries])
   const filteredCountries = useMemo(() => {
@@ -287,23 +303,41 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     return [...matched].sort((a, b) => a.name.localeCompare(b.name))
   }, [countries, search, language])
   const selected = selectedCountry ? countryByCode.get(selectedCountry) : undefined
-  const visitedCount = visitedCountries.length
-  visitedCodesRef.current = new Set(visitedCountries)
+  const displayedVisitedCountries = viewingTraveler?.visited ?? visitedCountries
+  const displayedSavedPlaces = viewingTraveler?.places ?? savedPlaces
+  const displayedVisitedCount = displayedVisitedCountries.length
+  visitedCodesRef.current = new Set(displayedVisitedCountries)
   selectedCountryRef.current = selectedCountry
   placePickModeRef.current = placePickMode
+  viewOnlyRef.current = viewingTraveler !== null || travelerMapLoading
   languageRef.current = language
+  const sortedLeaderboard = useMemo(() => {
+    const rows = [...leaderboard]
+    if (leaderboardSort === 'fewest') rows.sort((a, b) => a.visitedCount - b.visitedCount || a.displayName.localeCompare(b.displayName, language))
+    else if (leaderboardSort === 'name') rows.sort((a, b) => a.displayName.localeCompare(b.displayName, language) || b.visitedCount - a.visitedCount)
+    else rows.sort((a, b) => b.visitedCount - a.visitedCount || a.displayName.localeCompare(b.displayName, language))
+    return rows
+  }, [leaderboard, leaderboardSort, language])
+  const leaderboardPageCount = Math.max(1, Math.ceil(sortedLeaderboard.length / leaderboardPageSize))
+  const currentLeaderboardPage = Math.min(leaderboardPage, leaderboardPageCount)
+  const visibleLeaderboard = sortedLeaderboard.slice((currentLeaderboardPage - 1) * leaderboardPageSize, currentLeaderboardPage * leaderboardPageSize)
+  const maxLeaderboardVisits = leaderboard.reduce((max, item) => Math.max(max, item.visitedCount), 1)
 
   const lookupPlaceName = async (latitude: number, longitude: number) => {
     const requestId = ++placeLookupRequest.current
     setPlaceLookupStatus('loading')
-    setPlaceNameDraft('')
+    setPlaceNameDraft({ ko: '', en: '' })
     try {
-      const query = new URLSearchParams({ latitude: String(latitude), longitude: String(longitude), language: languageRef.current })
-      const response = await fetch(`/api/geocode/reverse?${query}`)
-      const data = await response.json() as { name?: string; error?: string }
-      if (!response.ok || typeof data.name !== 'string' || !data.name.trim()) throw new Error(data.error || t.placeLookupError)
+      const lookup = async (lookupLanguage: Language) => {
+        const query = new URLSearchParams({ latitude: String(latitude), longitude: String(longitude), language: lookupLanguage })
+        const response = await fetch(`/api/geocode/reverse?${query}`)
+        const data = await response.json() as { name?: string; error?: string }
+        if (!response.ok || typeof data.name !== 'string' || !data.name.trim()) throw new Error(data.error || t.placeLookupError)
+        return data.name.trim()
+      }
+      const [ko, en] = await Promise.all([lookup('ko'), lookup('en')])
       if (requestId !== placeLookupRequest.current) return
-      setPlaceNameDraft(data.name.trim())
+      setPlaceNameDraft({ ko, en })
       setPlaceLookupStatus('ready')
     } catch {
       if (requestId !== placeLookupRequest.current) return
@@ -341,7 +375,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         setVisitedCountries(visitData.visited.filter((code): code is string => typeof code === 'string' && /^[A-Z]{3}$/.test(code)))
         if (placesResult.status === 'fulfilled' && placesResult.value.ok) {
           const placeData = await placesResult.value.json() as { places?: unknown }
-          setSavedPlaces(Array.isArray(placeData.places) ? placeData.places.filter((place): place is SavedPlace => Boolean(place && typeof place.id === 'string' && typeof place.countryCode === 'string' && typeof place.name === 'string' && Number.isFinite(place.longitude) && Number.isFinite(place.latitude))) : [])
+          setSavedPlaces(Array.isArray(placeData.places) ? placeData.places.filter((place): place is SavedPlace => Boolean(place && typeof place.id === 'string' && typeof place.countryCode === 'string' && (typeof place.nameKo === 'string' || typeof place.nameEn === 'string' || typeof place.name === 'string') && Number.isFinite(place.longitude) && Number.isFinite(place.latitude))) : [])
         } else {
           setSavedPlaces([])
         }
@@ -367,7 +401,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         if (!response.ok) throw new Error(language === 'ko' ? '순위 정보를 불러오지 못했습니다.' : 'Could not load rankings.')
         return response.json() as Promise<{ leaderboard?: RankedTraveler[] }>
       })
-      .then(data => setLeaderboard(Array.isArray(data.leaderboard) ? data.leaderboard : []))
+      .then(data => { setLeaderboard(Array.isArray(data.leaderboard) ? data.leaderboard : []); setLeaderboardPage(1) })
       .catch(error => { if (!controller.signal.aborted) setLeaderboardError(error instanceof Error ? error.message : language === 'ko' ? '순위 정보를 불러오지 못했습니다.' : 'Could not load rankings.') })
     return () => controller.abort()
   }, [activeView, visitedCountries, language])
@@ -475,6 +509,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     })
     mapInstance.on('dblclick', event => {
       event.preventDefault()
+      if (viewOnlyRef.current) return
       setPlacePickMode(false)
       placePickModeRef.current = false
       setPendingPlace(null)
@@ -510,8 +545,8 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     const mapInstance = map.current
     const collection = countryCollection.current
     if (!mapInstance || !collection || !mapInstance.isStyleLoaded()) return
-    attachCountryLayers(mapInstance, collection, new Set(visitedCountries), selectedCountry)
-  }, [countries, selectedCountry, visitedCountries])
+    attachCountryLayers(mapInstance, collection, new Set(displayedVisitedCountries), selectedCountry)
+  }, [countries, selectedCountry, displayedVisitedCountries])
 
   useEffect(() => {
     const mapInstance = map.current
@@ -523,7 +558,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     visitMarkers.current.clear()
 
     const countryMap = new Map(countries.map(country => [country.code, country]))
-    for (const code of visitedCountries) {
+    for (const code of displayedVisitedCountries) {
       const feature = collection.features.find(item => item.id === code || item.properties?.trackerCode === code)
       if (!feature) continue
       const country = countryMap.get(code) ?? {
@@ -556,41 +591,42 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
       const marker = new maplibregl.Marker({ element: markerElement, anchor: 'bottom' }).setLngLat(center).addTo(mapInstance)
       visitMarkers.current.set(code, marker)
     }
-  }, [countries, visitedCountries, countryStatus, language])
+  }, [countries, displayedVisitedCountries, countryStatus, language])
 
   useEffect(() => {
     const mapInstance = map.current
     if (!mapInstance || countryStatus !== 'ready') return
-    const currentIds = new Set(savedPlaces.map(place => place.id))
+    const currentIds = new Set(displayedSavedPlaces.map(place => place.id))
     for (const [id, marker] of placeMarkers.current) {
       if (!currentIds.has(id)) {
         marker.remove()
         placeMarkers.current.delete(id)
       }
     }
-    for (const place of savedPlaces) {
+    for (const place of displayedSavedPlaces) {
       const country = countryByCode.get(place.countryCode)
+      const placeName = placeDisplayName(place, language)
       const currentMarker = placeMarkers.current.get(place.id)
       if (currentMarker) {
         const element = currentMarker.getElement()
-        const placeDescription = `${place.name} · ${country ? countryDisplayName(country.alpha2, country.name, language) : place.countryCode}`
+        const placeDescription = `${placeName} · ${country ? countryDisplayName(country.alpha2, country.name, language) : place.countryCode}`
         element.title = placeDescription
         element.setAttribute('aria-label', placeDescription)
         const existingLabel = element.querySelector('.saved-place-label')
-        if (existingLabel) existingLabel.textContent = place.name
+        if (existingLabel) existingLabel.textContent = placeName
         continue
       }
       const markerElement = document.createElement('button')
       markerElement.type = 'button'
       markerElement.className = 'saved-place-marker'
-      markerElement.setAttribute('aria-label', `${place.name}, ${country ? countryDisplayName(country.alpha2, country.name, language) : place.countryCode}`)
-      markerElement.title = `${place.name} · ${country ? countryDisplayName(country.alpha2, country.name, language) : place.countryCode}`
+      markerElement.setAttribute('aria-label', `${placeName}, ${country ? countryDisplayName(country.alpha2, country.name, language) : place.countryCode}`)
+      markerElement.title = `${placeName} · ${country ? countryDisplayName(country.alpha2, country.name, language) : place.countryCode}`
       const pin = document.createElement('span')
       pin.className = 'saved-place-pin'
       pin.setAttribute('aria-hidden', 'true')
       const label = document.createElement('span')
       label.className = 'saved-place-label'
-      label.textContent = place.name
+      label.textContent = placeName
       markerElement.append(pin, label)
       markerElement.addEventListener('click', event => {
         event.stopPropagation()
@@ -602,7 +638,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         .addTo(mapInstance)
       placeMarkers.current.set(place.id, marker)
     }
-  }, [savedPlaces, countries, countryByCode, countryStatus, language])
+  }, [displayedSavedPlaces, countries, countryByCode, countryStatus, language])
 
   useEffect(() => {
     const mapInstance = map.current
@@ -651,15 +687,15 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
 
   const savePlace = async () => {
     if (!account) return onLogin('login')
-    const name = placeNameDraft.trim()
-    if (!pendingPlace || !name || placeLookupStatus !== 'ready') return
+    const names = { ko: placeNameDraft.ko.trim(), en: placeNameDraft.en.trim() }
+    if (!pendingPlace || !names.ko || !names.en || placeLookupStatus !== 'ready') return
     setSavingPlace(true)
     setRecordError('')
     try {
       const response = await fetch('/api/places', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...pendingPlace, name }),
+        body: JSON.stringify({ ...pendingPlace, nameKo: names.ko, nameEn: names.en }),
       })
       const data = await response.json() as { places?: SavedPlace[]; visited?: string[]; error?: string }
       if (!response.ok || !Array.isArray(data.places) || !Array.isArray(data.visited)) {
@@ -671,7 +707,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
       const mapInstance = map.current
       if (mapInstance) mapInstance.easeTo({ center: [pendingPlace.longitude, pendingPlace.latitude], zoom: Math.max(mapInstance.getZoom(), 5), duration: 650 })
       setPendingPlace(null)
-      setPlaceNameDraft('')
+      setPlaceNameDraft({ ko: '', en: '' })
     } catch (error) {
       setRecordError(error instanceof Error ? error.message : t.placeSaveError)
     } finally {
@@ -715,6 +751,58 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     }
   }
 
+  const openTravelerMap = async (traveler: RankedTraveler) => {
+    const requestId = ++travelerMapRequestRef.current
+    setTravelerMapLoading(true)
+    setTravelerMapError('')
+    setViewingTraveler(null)
+    setSelectedCountry(null)
+    setActivePlaceId(null)
+    setPendingPlace(null)
+    setPlacePickMode(false)
+    placeLookupRequest.current += 1
+    setActiveView('map')
+    try {
+      const response = await fetch(`/api/travelers/${encodeURIComponent(traveler.userId)}/map`)
+      const data = await response.json() as { traveler?: { userId?: string; username?: string; displayName?: string }; visited?: unknown; places?: unknown; error?: string }
+      if (!response.ok || !data.traveler || !Array.isArray(data.visited) || !Array.isArray(data.places)) {
+        throw new Error(localizedApiError(data.error, language) || t.travelerMapError)
+      }
+      if (requestId !== travelerMapRequestRef.current) return
+      const places = data.places.filter((place): place is SavedPlace => Boolean(place && typeof place.id === 'string' && typeof place.countryCode === 'string' && Number.isFinite(place.longitude) && Number.isFinite(place.latitude)))
+      const viewed: TravelerMap = {
+        userId: data.traveler.userId ?? traveler.userId,
+        username: data.traveler.username ?? traveler.username,
+        displayName: data.traveler.displayName ?? traveler.displayName,
+        visited: data.visited.filter((code): code is string => typeof code === 'string' && /^[A-Z]{3}$/.test(code)),
+        places,
+      }
+      setViewingTraveler(viewed)
+      if (places.length && map.current) map.current.easeTo({ center: [places[0].longitude, places[0].latitude], zoom: Math.max(4.5, Math.min(6.5, map.current.getZoom())), duration: 700 })
+      else {
+        const country = countryByCode.get(viewed.visited[0])
+        if (country && countryCollection.current && map.current) focusMapOnCountry(map.current, countryCollection.current, country.alpha2, 2.5)
+      }
+    } catch (error) {
+      if (requestId === travelerMapRequestRef.current) setTravelerMapError(error instanceof Error ? error.message : t.travelerMapError)
+    } finally {
+      if (requestId === travelerMapRequestRef.current) setTravelerMapLoading(false)
+    }
+  }
+
+  const returnToMyMap = () => {
+    travelerMapRequestRef.current += 1
+    setTravelerMapLoading(false)
+    setTravelerMapError('')
+    setViewingTraveler(null)
+    setSelectedCountry(null)
+    setActivePlaceId(null)
+    setPendingPlace(null)
+    setPlacePickMode(false)
+    placeLookupRequest.current += 1
+    setActiveView('map')
+  }
+
   const selectMapStyle = (styleId: MapStyleId) => {
     if (styleId === mapStyleId) return
     const selectedStyle = MAP_STYLES.find(style => style.id === styleId)
@@ -741,7 +829,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         </header>
 
         <nav className="view-nav" aria-label={language === 'ko' ? '화면 선택' : 'Choose a view'}>
-          <button type="button" className={activeView === 'map' ? 'active' : ''} onClick={() => setActiveView('map')}><span>◎</span> {t.map}</button>
+          <button type="button" className={activeView === 'map' ? 'active' : ''} onClick={returnToMyMap}><span>◎</span> {t.map}</button>
           <button type="button" className={activeView === 'ranking' ? 'active' : ''} onClick={() => setActiveView('ranking')}><span>♛</span> {t.ranking}</button>
         </nav>
 
@@ -771,13 +859,13 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
 
         {activeView === 'map' && <section className="stats-card" aria-label={language === 'ko' ? '방문 국가와 지역 통계' : 'Visited countries and places'}>
           <div>
-            <span className="eyebrow">MY TRAVEL MAP</span>
-            <h2>{t.travelStats}</h2>
+            <span className="eyebrow">{viewingTraveler ? t.travelerMapEyebrow : t.travelMap}</span>
+            <h2>{viewingTraveler?.displayName ?? t.travelStats}</h2>
           </div>
           <div className="stats-counts">
-            <div className="stats-count"><span>{t.visitedCountries}</span><strong className="stat-number">{visitedCount}<small>{countryUnit(visitedCount)}</small></strong></div>
+            <div className="stats-count"><span>{t.visitedCountries}</span><strong className="stat-number">{displayedVisitedCount}<small>{countryUnit(displayedVisitedCount)}</small></strong></div>
             <div className="stats-divider" aria-hidden="true" />
-            <div className="stats-count"><span>{t.visitedRegions}</span><strong className="stat-number">{savedPlaces.length}<small>{placeUnit(savedPlaces.length)}</small></strong></div>
+            <div className="stats-count"><span>{t.visitedRegions}</span><strong className="stat-number">{displayedSavedPlaces.length}<small>{placeUnit(displayedSavedPlaces.length)}</small></strong></div>
           </div>
         </section>}
         {persistenceStatus === 'error' && (
@@ -809,7 +897,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
           {countryStatus === 'error' && <p className="list-message error-message">{t.countryError}</p>}
           {countryStatus === 'ready' && filteredCountries.length === 0 && <p className="list-message">{t.noResults}</p>}
           {filteredCountries.map(country => {
-            const isVisited = visitedCountries.includes(country.code)
+            const isVisited = displayedVisitedCountries.includes(country.code)
             const isSelected = selectedCountry === country.code
             return (
               <div
@@ -828,7 +916,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
                   className={`visit-indicator${isVisited ? ' checked' : ''}`}
                   aria-label={isVisited ? `${t.visited} · ${t.cancelVisit}` : t.unvisited}
                   title={isVisited ? t.cancelVisit : t.recordVisit}
-                  disabled={Boolean(account) && (persistenceStatus !== 'ready' || saving)}
+                  disabled={Boolean(viewingTraveler || travelerMapLoading) || Boolean(account) && (persistenceStatus !== 'ready' || saving)}
                   onClick={() => void toggleVisit(country.code)}
                 >
                   {isVisited ? '✓' : ''}
@@ -847,7 +935,10 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
 
       {activeView === 'map' ? <section className="map-panel" aria-label={t.mapLabel}>
         <div ref={mapContainer} className="map-canvas" />
-        {!placePickMode && <div className="map-action-hint">{t.doubleClickHelp}</div>}
+        {viewingTraveler && <div className="traveler-map-banner"><span>{viewingTraveler.displayName}<small>({viewingTraveler.username})</small></span><button type="button" onClick={returnToMyMap}>{t.returnToMyMap}</button></div>}
+        {travelerMapLoading && <div className="traveler-map-status" role="status">{t.travelerMapLoading}</div>}
+        {travelerMapError && <div className="traveler-map-status error-message" role="alert">{travelerMapError}</div>}
+        {!viewingTraveler && !travelerMapLoading && !placePickMode && <div className="map-action-hint">{t.doubleClickHelp}</div>}
         <div className="map-control-panel" aria-label={language === 'ko' ? '지도 표시 설정' : 'Map display settings'}>
           <div className="map-control-group projection-control-group">
             <div className="control-title">
@@ -910,8 +1001,8 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
             <h3>{t.addPlace} · {countryDisplayName(selected.alpha2, selected.name, language)}</h3>
             <p>{t.coordinate}: {pendingPlace.latitude.toFixed(5)}, {pendingPlace.longitude.toFixed(5)}</p>
             <div className={`place-detected-name${placeLookupStatus === 'error' ? ' lookup-error' : ''}`}>
-              <span>{placeLookupStatus === 'loading' ? t.placeLookupLoading : placeLookupStatus === 'error' ? t.placeLookupError : placeNameDraft}</span>
-              {placeLookupStatus === 'ready' && <small>{t.detectedFromMap}</small>}
+              <span>{placeLookupStatus === 'loading' ? t.placeLookupLoading : placeLookupStatus === 'error' ? t.placeLookupError : placeNameDraft[language]}</span>
+              {placeLookupStatus === 'ready' && <small>{language === 'ko' ? `English: ${placeNameDraft.en} · ${t.detectedFromMap}` : `한국어: ${placeNameDraft.ko} · ${t.detectedFromMap}`}</small>}
             </div>
             <div className="place-editor-actions">
               {placeLookupStatus === 'error' && <button type="button" className="place-cancel-button" onClick={() => void lookupPlaceName(pendingPlace.latitude, pendingPlace.longitude)}>{t.retryLookup}</button>}
@@ -926,14 +1017,17 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
             <CountryFlag className="detail-flag" alpha2={selected.alpha2} />
             <div className="detail-copy">
               <h2>{countryDisplayName(selected.alpha2, selected.name, language)}</h2>
-              <p>{selected.code} · {visitedCountries.includes(selected.code) ? t.visitedCountry : t.notVisitedCountry}</p>
+              <p>{selected.code} · {displayedVisitedCountries.includes(selected.code) ? t.visitedCountry : t.notVisitedCountry}</p>
             </div>
-            {savedPlaces.some(place => place.countryCode === selected.code) && <div className="country-place-list">
+            {displayedSavedPlaces.some(place => place.countryCode === selected.code) && <div className="country-place-list">
               <strong>{language === 'ko' ? '기록한 위치' : 'Saved places'}</strong>
-              {savedPlaces.filter(place => place.countryCode === selected.code).map(place => <div className={`country-place-row${activePlaceId === place.id ? ' active' : ''}`} key={place.id}>
-                <button type="button" className="country-place-name" onClick={() => { setActivePlaceId(place.id); map.current?.easeTo({ center: [place.longitude, place.latitude], zoom: Math.max(5, map.current.getZoom()), duration: 650 }) }}>{place.name}<small>{place.latitude.toFixed(3)}, {place.longitude.toFixed(3)}</small></button>
-                <button type="button" className="country-place-delete" aria-label={`${t.removePlace}: ${place.name}`} onClick={() => setPlacePendingDelete(place)}>×</button>
-              </div>)}
+              {displayedSavedPlaces.filter(place => place.countryCode === selected.code).map(place => {
+                const name = placeDisplayName(place, language)
+                return <div className={`country-place-row${activePlaceId === place.id ? ' active' : ''}`} key={place.id}>
+                  <button type="button" className="country-place-name" onClick={() => { setActivePlaceId(place.id); map.current?.easeTo({ center: [place.longitude, place.latitude], zoom: Math.max(5, map.current.getZoom()), duration: 650 }) }}>{name}<small>{place.latitude.toFixed(3)}, {place.longitude.toFixed(3)}</small></button>
+                  {!viewingTraveler && <button type="button" className="country-place-delete" aria-label={`${t.removePlace}: ${name}`} onClick={() => setPlacePendingDelete(place)}>×</button>}
+                </div>
+              })}
             </div>}
           </article>
         )}
@@ -945,17 +1039,29 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
           <div className="ranking-total">{t.participants} <strong>{leaderboard.length}</strong></div>
         </header>
         {leaderboardError && <p className="ranking-error" role="alert">{leaderboardError}</p>}
-        {!leaderboardError && leaderboard.length === 0 ? <div className="ranking-empty"><span>🧭</span><h3>{t.firstTraveler}</h3><p>{t.rankingPrompt}</p><button type="button" onClick={() => setActiveView('map')}>{t.recordOnMap}</button></div> : (
+        <div className="ranking-toolbar">
+          <label><span>{t.sortRankings}</span><select value={leaderboardSort} onChange={event => { setLeaderboardSort(event.target.value as typeof leaderboardSort); setLeaderboardPage(1) }}><option value="most">{t.sortMostCountries}</option><option value="fewest">{t.sortFewestCountries}</option><option value="name">{t.sortName}</option></select></label>
+          <label><span>{t.pageSize}</span><select value={leaderboardPageSize} onChange={event => { setLeaderboardPageSize(Number(event.target.value)); setLeaderboardPage(1) }}><option value={10}>10</option><option value={20}>20</option><option value={50}>50</option></select></label>
+        </div>
+        {!leaderboardError && leaderboard.length === 0 ? <div className="ranking-empty"><span>🧭</span><h3>{t.firstTraveler}</h3><p>{t.rankingPrompt}</p><button type="button" onClick={returnToMyMap}>{t.recordOnMap}</button></div> : (
           <ol className="ranking-list">
-            {leaderboard.map((traveler, index) => <li key={traveler.userId} className={`ranking-row${traveler.userId === userId ? ' is-me' : ''}`}>
-              <span className={`rank-medal rank-${index + 1}`}>{index < 3 ? ['🥇', '🥈', '🥉'][index] : String(index + 1).padStart(2, '0')}</span>
+            {visibleLeaderboard.map((traveler, index) => {
+              const rank = (currentLeaderboardPage - 1) * leaderboardPageSize + index + 1
+              return <li key={traveler.userId} className={`ranking-row${traveler.userId === userId ? ' is-me' : ''}`} role="button" tabIndex={0} aria-label={`${t.openTravelerMap}: ${traveler.displayName} (${traveler.username})`} onClick={() => void openTravelerMap(traveler)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); void openTravelerMap(traveler) } }}>
+              <span className={`rank-medal rank-${rank}`}>{rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : String(rank).padStart(2, '0')}</span>
               <span className="rank-avatar">{[...traveler.displayName][0]}</span>
-              <span className="rank-name"><span className="rank-display-name">{traveler.displayName}</span><span className="rank-username">({traveler.username})</span>{traveler.userId === userId && <small>{t.me}</small>}</span>
+              <span className="rank-name"><span className="rank-display-name">{traveler.displayName}</span><span className="rank-username">({traveler.username})</span>{traveler.userId === userId && <small className="rank-me">{t.me}</small>}<small className="rank-map-hint">{t.openTravelerMap} ↗</small></span>
               <strong className="rank-count">{traveler.visitedCount}<small>{countryUnit(traveler.visitedCount)}</small></strong>
-              <span className="rank-progress"><i style={{ width: `${Math.min(100, (traveler.visitedCount / Math.max(1, leaderboard[0]?.visitedCount ?? 1)) * 100)}%` }} /></span>
-            </li>)}
+              <span className="rank-progress"><i style={{ width: `${Math.min(100, (traveler.visitedCount / maxLeaderboardVisits) * 100)}%` }} /></span>
+            </li>
+            })}
           </ol>
         )}
+        {leaderboard.length > 0 && <nav className="ranking-pagination" aria-label={t.rankingLabel}>
+          <button type="button" disabled={currentLeaderboardPage <= 1} onClick={() => setLeaderboardPage(page => Math.max(1, page - 1))}>{t.previousPage}</button>
+          <span>{t.pageOf.replace('{current}', String(currentLeaderboardPage)).replace('{total}', String(leaderboardPageCount))}</span>
+          <button type="button" disabled={currentLeaderboardPage >= leaderboardPageCount} onClick={() => setLeaderboardPage(page => Math.min(leaderboardPageCount, page + 1))}>{t.nextPage}</button>
+        </nav>}
         <p className="ranking-note">{t.rankingNote}</p>
       </section>}
       {placePendingDelete && <div className="confirm-overlay">
@@ -963,7 +1069,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
           <span className="confirm-dialog-icon" aria-hidden="true">!</span>
           <div className="confirm-dialog-copy">
             <h2 id="place-delete-title">{t.removePlace}</h2>
-            <p id="place-delete-message">{t.confirmRemovePlace.replace('{name}', placePendingDelete.name)}</p>
+            <p id="place-delete-message">{t.confirmRemovePlace.replace('{name}', placeDisplayName(placePendingDelete, language))}</p>
           </div>
           <div className="confirm-dialog-actions">
             <button type="button" className="confirm-cancel-button" disabled={deletingPlace} onClick={() => setPlacePendingDelete(null)}>{t.cancel}</button>

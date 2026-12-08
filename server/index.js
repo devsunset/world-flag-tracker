@@ -177,6 +177,22 @@ async function startServer() {
     } catch (error) { reportDatabaseError(res, error); }
   });
 
+  app.get('/api/travelers/:userId/map', async (req, res) => {
+    try {
+      const [traveler, visitRecord, placeRecords] = await Promise.all([
+        accounts.findOne({ _id: req.params.userId }, { projection: { username: 1, displayName: 1 } }),
+        visits.findOne({ _id: req.params.userId }),
+        places.find({ userId: req.params.userId }).sort({ createdAt: 1 }).toArray(),
+      ]);
+      if (!traveler) return res.status(404).json({ error: '여행자 정보를 찾을 수 없습니다.' });
+      res.json({
+        traveler: { userId: traveler._id, username: traveler.username, displayName: traveler.displayName },
+        visited: visitRecord?.visited ?? [],
+        places: placeRecords.map(({ _id, userId, ...place }) => ({ id: _id, ...place })),
+      });
+    } catch (error) { reportDatabaseError(res, error); }
+  });
+
   app.get('/api/visits', requireUser, async (req, res) => {
     try {
       const record = await visits.findOne({ _id: req.account._id });
@@ -226,6 +242,8 @@ async function startServer() {
       const geocodeUrl = new URL('https://photon.komoot.io/reverse');
       geocodeUrl.searchParams.set('lon', String(longitude));
       geocodeUrl.searchParams.set('lat', String(latitude));
+      // Photon accepts `default` for the feature's local name; `ko` is not a
+      // supported language code on the public endpoint and returns HTTP 400.
       geocodeUrl.searchParams.set('lang', language === 'ko' ? 'default' : 'en');
       const response = await fetch(geocodeUrl, {
         headers: { 'User-Agent': 'WorldFlagTracker/1.0 (reverse location lookup)' },
@@ -246,16 +264,18 @@ async function startServer() {
 
   app.post('/api/places', requireUser, async (req, res) => {
     const countryCode = typeof req.body?.countryCode === 'string' ? req.body.countryCode.toUpperCase() : '';
-    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    const legacyName = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    const nameKo = typeof req.body?.nameKo === 'string' ? req.body.nameKo.trim() : legacyName;
+    const nameEn = typeof req.body?.nameEn === 'string' ? req.body.nameEn.trim() : legacyName;
     const longitude = Number(req.body?.longitude);
     const latitude = Number(req.body?.latitude);
     if (!/^[A-Z]{3}$/.test(countryCode)) return res.status(400).json({ error: '국가 코드는 영문 대문자 3자리여야 합니다.' });
-    if (!name || name.length > 80) return res.status(400).json({ error: '장소 이름은 1~80자로 입력해 주세요.' });
+    if (!nameKo || nameKo.length > 80 || !nameEn || nameEn.length > 80) return res.status(400).json({ error: '장소 이름은 한국어와 영어 모두 1~80자로 입력해 주세요.' });
     if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180 || !Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
       return res.status(400).json({ error: '지도 좌표를 확인해 주세요.' });
     }
     try {
-      const record = { _id: crypto.randomUUID(), userId: req.account._id, countryCode, name, longitude, latitude, createdAt: new Date() };
+      const record = { _id: crypto.randomUUID(), userId: req.account._id, countryCode, name: nameKo, nameKo, nameEn, longitude, latitude, createdAt: new Date() };
       await places.insertOne(record);
       await visits.updateOne({ _id: req.account._id }, { $addToSet: { visited: countryCode }, $set: { updatedAt: new Date() } }, { upsert: true });
       const [records, visitRecord] = await Promise.all([
