@@ -42,6 +42,7 @@ const PROJECTIONS = [
 type MapStyleId = typeof MAP_STYLES[number]['id']
 type ProjectionType = typeof PROJECTIONS[number]['id']
 type Language = 'ko' | 'en'
+type Theme = 'dark' | 'light' | 'ocean' | 'forest'
 
 const TEXT = {
   ko: {
@@ -52,7 +53,7 @@ const TEXT = {
     explorers:'WORLD EXPLORERS', rankingTitle:'세계를 가장 많이 여행한 사람', rankingSubtitle:'기록된 방문 국가 수로 보는 여행자 순위', participants:'참여 여행자', firstTraveler:'첫 여행자 기록을 기다리고 있어요', rankingPrompt:'내 지도에 방문한 나라를 기록하면 랭킹에 참여할 수 있어요.', recordOnMap:'내 지도에서 기록하기', me:'나', rankingNote:'계정에 저장된 방문 기록을 기준으로 순위를 집계합니다.',
     authLoading:'지도와 기록을 준비하는 중…', serverUnavailable:'로그인 서버에 연결할 수 없습니다.', nickname:'여행자 별칭', profileSaveError:'별칭을 저장하지 못했습니다.', visitLoadError:'방문 기록을 불러오지 못했어요. 다시 시도해 주세요.', visitSaveError:'방문 기록을 저장하지 못했어요.',
     authClose:'로그인 창 닫기', loginTitle:'로그인하고 여행을 기록해요', signupTitle:'여행 기록을 시작해요', loginIntro:'로그인해 여행 기록을 이어서 확인하세요.', signupIntro:'가입해 방문 기록과 랭킹을 시작하세요.', accountMenu:'계정 메뉴', travelerNickname:'여행자 별칭', leaderboardName:'랭킹에 표시할 이름', username:'아이디', usernamePlaceholder:'영문, 숫자, 밑줄 3~20자', password:'비밀번호', passwordPlaceholder:'비밀번호를 입력해 주세요', passwordRulePlaceholder:'대문자·숫자·특수문자 포함', passwordRules:'비밀번호 조건', passwordAgain:'비밀번호 확인', passwordAgainPlaceholder:'비밀번호를 다시 입력해 주세요', processing:'처리 중…', createAccount:'계정 만들기', passwordCriteria:'비밀번호 조건을 모두 충족해 주세요.', passwordMismatch:'비밀번호가 서로 다릅니다.', requestFailed:'요청을 처리하지 못했습니다.', loginUnavailable:'로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.',
-    mapLabel:'세계 지도', rankingLabel:'여행자 랭킹', language:'언어',
+    mapLabel:'세계 지도', rankingLabel:'여행자 랭킹', language:'언어', themeLabel:'화면 색상', themeDark:'다크', themeLight:'밝은색', themeOcean:'바다색', themeForest:'숲색',
   },
   en: {
     tagline:'Mark the countries you have visited', map:'My Map', ranking:'Traveler Ranking', guest:'Browsing as a guest', login:'Log in', signup:'Sign up', save:'Save', saving:'Saving…', saveName:'Edit name', logout:'Log out', profileLoading:'Loading profile',
@@ -62,7 +63,7 @@ const TEXT = {
     explorers:'WORLD EXPLORERS', rankingTitle:'Most traveled explorers', rankingSubtitle:'Ranked by the number of countries recorded', participants:'Travelers', firstTraveler:'Waiting for the first traveler', rankingPrompt:'Mark countries on your map to join the ranking.', recordOnMap:'Add visits on my map', me:'Me', rankingNote:'Rankings are based on visits saved to each account.',
     authLoading:'Preparing your map and records…', serverUnavailable:'Could not connect to the login server.', nickname:'Display name', profileSaveError:'Could not save your display name.', visitLoadError:'Could not load your travel records. Please try again.', visitSaveError:'Could not save your travel records.',
     authClose:'Close login dialog', loginTitle:'Log in to track your travels', signupTitle:'Start tracking your travels', loginIntro:'Log in to continue viewing your travel records.', signupIntro:'Create an account to save visits and join the ranking.', accountMenu:'Account menu', travelerNickname:'Display name', leaderboardName:'Name shown in rankings', username:'Username', usernamePlaceholder:'3–20 letters, numbers, or underscores', password:'Password', passwordPlaceholder:'Enter your password', passwordRulePlaceholder:'Uppercase, number, and symbol required', passwordRules:'Password requirements', passwordAgain:'Confirm password', passwordAgainPlaceholder:'Enter your password again', processing:'Processing…', createAccount:'Create account', passwordCriteria:'Please meet all password requirements.', passwordMismatch:'Passwords do not match.', requestFailed:'The request could not be completed.', loginUnavailable:'Could not log in. Please try again shortly.',
-    mapLabel:'World map', rankingLabel:'Traveler ranking', language:'Language',
+    mapLabel:'World map', rankingLabel:'Traveler ranking', language:'Language', themeLabel:'Theme', themeDark:'Dark', themeLight:'Light', themeOcean:'Ocean', themeForest:'Forest',
   },
 } as const
 
@@ -220,7 +221,7 @@ function focusMapOnCountry(mapInstance: maplibregl.Map, collection: CountryColle
   mapInstance.easeTo({ center: bounds.getCenter(), zoom: 1.35, duration: 0 })
 }
 
-function TrackerApp({ account, onLogout, onLogin, language, setLanguage }: { account: Account | null; onLogout: () => void; onLogin: (mode?: 'login' | 'register') => void; language: Language; setLanguage: (value: Language) => void }) {
+function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, setTheme }: { account: Account | null; onLogout: () => void; onLogin: (mode?: 'login' | 'register') => void; language: Language; setLanguage: (value: Language) => void; theme: Theme; setTheme: (value: Theme) => void }) {
   const t = TEXT[language]
   const countryUnit = (count: number) => language === 'ko' ? '개국' : count === 1 ? 'country' : 'countries'
   const userId = account?.id ?? null
@@ -551,6 +552,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage }: { acc
             </>
           )}
           <label className="language-switch" aria-label={t.language}><span>{t.language}</span><select value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="ko">한국어</option><option value="en">English</option></select></label>
+          <label className="theme-switch" aria-label={t.themeLabel}><span aria-hidden="true">◐</span><select value={theme} onChange={event => setTheme(event.target.value as Theme)} aria-label={t.themeLabel}><option value="dark">{t.themeDark}</option><option value="light">{t.themeLight}</option><option value="ocean">{t.themeOcean}</option><option value="forest">{t.themeForest}</option></select></label>
           {account && <button type="button" className="logout-button" onClick={onLogout} aria-label={t.logout}>{t.logout}</button>}
         </div>
 
@@ -715,6 +717,15 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage }: { acc
 }
 
 export default function App() {
+  const [theme, setThemeState] = useState<Theme>(() => {
+    const saved = localStorage.getItem('world-flag-tracker-theme')
+    return saved === 'light' || saved === 'ocean' || saved === 'forest' || saved === 'dark' ? saved : 'dark'
+  })
+  const setTheme = (next: Theme) => {
+    localStorage.setItem('world-flag-tracker-theme', next)
+    document.documentElement.dataset.theme = next
+    setThemeState(next)
+  }
   const [language, setLanguageState] = useState<Language>(() => {
     const saved = localStorage.getItem('world-flag-tracker-language')
     return saved === 'ko' || saved === 'en' ? saved : navigator.language.toLowerCase().startsWith('ko') ? 'ko' : 'en'
@@ -734,6 +745,10 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = language
   }, [language])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -761,6 +776,8 @@ export default function App() {
       account={account}
       language={language}
       setLanguage={setLanguage}
+      theme={theme}
+      setTheme={setTheme}
       onLogout={() => void logout()}
       onLogin={mode => { setAuthMode(mode ?? 'login'); setAuthOpen(true) }}
     />
