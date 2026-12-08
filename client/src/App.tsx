@@ -611,7 +611,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     markerElement.className = 'dokdo-map-marker'
     markerElement.setAttribute('role', 'note')
     markerElement.setAttribute('aria-label', language === 'ko' ? '대한민국 땅 독도' : 'Dokdo, Republic of Korea')
-    markerElement.innerHTML = `<span class="dokdo-map-marker-dot" aria-hidden="true"></span><span class="dokdo-map-marker-label">${language === 'ko' ? '대한민국 땅 독도' : 'Dokdo'}</span>`
+    markerElement.innerHTML = `<span class="dokdo-map-marker-flag" aria-hidden="true"><img src="/flags/kr.svg" alt=""></span><span class="dokdo-map-marker-label">${language === 'ko' ? '대한민국 땅 독도' : 'Dokdo'}</span>`
     const marker = new maplibregl.Marker({ element: markerElement, anchor: 'bottom' })
       .setLngLat(DOKDO_COORDINATES)
       .addTo(mapInstance)
