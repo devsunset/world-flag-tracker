@@ -40,6 +40,50 @@ const PROJECTIONS = [
 
 type MapStyleId = typeof MAP_STYLES[number]['id']
 type ProjectionType = typeof PROJECTIONS[number]['id']
+type Language = 'ko' | 'en'
+
+const TEXT = {
+  ko: {
+    tagline:'다녀온 나라를 지도에 기록하세요', map:'내 지도', ranking:'여행자 랭킹', guest:'게스트로 둘러보는 중', login:'로그인', signup:'가입', save:'저장', saving:'저장 중…', saveName:'별칭 변경', logout:'나가기', profileLoading:'프로필 불러오는 중',
+    travelMap:'MY TRAVEL MAP', visitedCountries:'방문한 나라', countries:'개국', countryList:'국가 목록', countryCount:'개 국가', loading:'불러오는 중', search:'국가명 또는 코드 검색', clearSearch:'검색 지우기', countryLoading:'세계 국가 정보를 불러오고 있어요…', countryError:'국가 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.', noResults:'검색 결과가 없습니다.', visited:'방문 완료', unvisited:'미방문',
+    guestFooter:'게스트 모드 · 기록하려면 로그인하세요', readyFooter:'방문 기록이 준비됐어요', loadingFooter:'방문 기록을 불러오는 중', errorFooter:'방문 기록을 불러오지 못했어요', retry:'다시 연결',
+    surface:'지도 표면', surfaceAria:'지도 표면 방식', style:'지도 스타일', styleAria:'지도 스타일', mapLoading:'지도를 불러오는 중…', mapError:'지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.', deselect:'선택 해제', visitedCountry:'방문한 국가', notVisitedCountry:'아직 방문하지 않은 국가', loginToRecord:'로그인 후 기록', cancelVisit:'방문 기록 취소', recordVisit:'방문 기록하기',
+    explorers:'WORLD EXPLORERS', rankingTitle:'세계를 가장 많이 여행한 사람', rankingSubtitle:'기록된 방문 국가 수로 보는 여행자 순위', participants:'참여 여행자', firstTraveler:'첫 여행자 기록을 기다리고 있어요', rankingPrompt:'내 지도에 방문한 나라를 기록하면 랭킹에 참여할 수 있어요.', recordOnMap:'내 지도에서 기록하기', me:'나', rankingNote:'계정에 저장된 방문 기록을 기준으로 순위를 집계합니다.',
+    authLoading:'지도와 기록을 준비하는 중…', serverUnavailable:'로그인 서버에 연결할 수 없습니다.', nickname:'여행자 별칭', profileSaveError:'별칭을 저장하지 못했습니다.', visitLoadError:'방문 기록을 불러오지 못했어요. 다시 시도해 주세요.', visitSaveError:'방문 기록을 저장하지 못했어요.',
+    authClose:'로그인 창 닫기', loginTitle:'로그인하고 여행을 기록해요', signupTitle:'여행 기록을 시작해요', loginIntro:'로그인해 여행 기록을 이어서 확인하세요.', signupIntro:'가입해 방문 기록과 랭킹을 시작하세요.', accountMenu:'계정 메뉴', travelerNickname:'여행자 별칭', leaderboardName:'랭킹에 표시할 이름', username:'아이디', usernamePlaceholder:'영문, 숫자, 밑줄 3~20자', password:'비밀번호', passwordPlaceholder:'비밀번호를 입력해 주세요', passwordRulePlaceholder:'대문자·숫자·특수문자 포함', passwordRules:'비밀번호 조건', passwordAgain:'비밀번호 확인', passwordAgainPlaceholder:'비밀번호를 다시 입력해 주세요', processing:'처리 중…', createAccount:'계정 만들기', passwordCriteria:'비밀번호 조건을 모두 충족해 주세요.', passwordMismatch:'비밀번호가 서로 다릅니다.', requestFailed:'요청을 처리하지 못했습니다.', loginUnavailable:'로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.',
+    mapLabel:'세계 지도', rankingLabel:'여행자 랭킹', language:'언어',
+  },
+  en: {
+    tagline:'Mark the countries you have visited', map:'My Map', ranking:'Traveler Ranking', guest:'Browsing as a guest', login:'Log in', signup:'Sign up', save:'Save', saving:'Saving…', saveName:'Edit name', logout:'Log out', profileLoading:'Loading profile',
+    travelMap:'MY TRAVEL MAP', visitedCountries:'Countries visited', countries:'countries', countryList:'Countries', countryCount:'countries', loading:'Loading', search:'Search by country or code', clearSearch:'Clear search', countryLoading:'Loading countries…', countryError:'Could not load countries. Check your connection and refresh.', noResults:'No results found.', visited:'Visited', unvisited:'Not visited',
+    guestFooter:'Guest mode · Log in to save your travels', readyFooter:'Your travel records are ready', loadingFooter:'Loading travel records', errorFooter:'Could not load travel records', retry:'Retry',
+    surface:'Projection', surfaceAria:'Map projection', style:'Map style', styleAria:'Map style', mapLoading:'Loading map…', mapError:'Could not load the map. Check your connection.', deselect:'Clear selection', visitedCountry:'Visited', notVisitedCountry:'Not visited yet', loginToRecord:'Log in to save', cancelVisit:'Remove visit', recordVisit:'Mark as visited',
+    explorers:'WORLD EXPLORERS', rankingTitle:'Most traveled explorers', rankingSubtitle:'Ranked by the number of countries recorded', participants:'Travelers', firstTraveler:'Waiting for the first traveler', rankingPrompt:'Mark countries on your map to join the ranking.', recordOnMap:'Add visits on my map', me:'Me', rankingNote:'Rankings are based on visits saved to each account.',
+    authLoading:'Preparing your map and records…', serverUnavailable:'Could not connect to the login server.', nickname:'Display name', profileSaveError:'Could not save your display name.', visitLoadError:'Could not load your travel records. Please try again.', visitSaveError:'Could not save your travel records.',
+    authClose:'Close login dialog', loginTitle:'Log in to track your travels', signupTitle:'Start tracking your travels', loginIntro:'Log in to continue viewing your travel records.', signupIntro:'Create an account to save visits and join the ranking.', accountMenu:'Account menu', travelerNickname:'Display name', leaderboardName:'Name shown in rankings', username:'Username', usernamePlaceholder:'3–20 letters, numbers, or underscores', password:'Password', passwordPlaceholder:'Enter your password', passwordRulePlaceholder:'Uppercase, number, and symbol required', passwordRules:'Password requirements', passwordAgain:'Confirm password', passwordAgainPlaceholder:'Enter your password again', processing:'Processing…', createAccount:'Create account', passwordCriteria:'Please meet all password requirements.', passwordMismatch:'Passwords do not match.', requestFailed:'The request could not be completed.', loginUnavailable:'Could not log in. Please try again shortly.',
+    mapLabel:'World map', rankingLabel:'Traveler ranking', language:'Language',
+  },
+} as const
+
+function countryDisplayName(alpha2: string, fallback: string, language: Language) {
+  if (!/^[A-Z]{2}$/.test(alpha2)) return fallback
+  try { return new Intl.DisplayNames([language === 'ko' ? 'ko-KR' : 'en'], { type: 'region' }).of(alpha2) ?? fallback } catch { return fallback }
+}
+
+function localizedApiError(message: string | undefined, language: Language) {
+  if (!message || language === 'ko') return message
+  const messages: Record<string, string> = {
+    '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.': 'The request could not be completed. Please try again shortly.',
+    '로그인이 필요합니다.': 'Please log in to continue.', '로그인 세션이 만료됐습니다.': 'Your login session has expired.',
+    '계정을 확인할 수 없습니다.': 'Could not verify your account.',
+    '아이디는 영문 소문자, 숫자, 밑줄로 3~20자 입력해 주세요.': 'Username must be 3–20 characters using lowercase letters, numbers, or underscores.',
+    '별칭은 1~20자로 입력해 주세요.': 'Display name must be 1–20 characters.', '비밀번호는 8~128자로 입력해 주세요.': 'Password must be 8–128 characters.',
+    '비밀번호에 영문 대문자, 숫자, 특수문자를 각각 1개 이상 포함해 주세요.': 'Password must include an uppercase letter, a number, and a symbol.',
+    '이미 사용 중인 아이디입니다.': 'That username is already taken.', '아이디 또는 비밀번호를 확인해 주세요.': 'Check your username and password.',
+    '국가 코드는 영문 대문자 3자리여야 합니다.': 'Country code must contain three uppercase letters.',
+  }
+  return messages[message] ?? message
+}
 
 type Country = {
   code: string
@@ -158,7 +202,9 @@ function focusMapOnCountry(mapInstance: maplibregl.Map, collection: CountryColle
   mapInstance.easeTo({ center: bounds.getCenter(), zoom: 1.35, duration: 0 })
 }
 
-function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; onLogout: () => void; onLogin: (mode?: 'login' | 'register') => void }) {
+function TrackerApp({ account, onLogout, onLogin, language, setLanguage }: { account: Account | null; onLogout: () => void; onLogin: (mode?: 'login' | 'register') => void; language: Language; setLanguage: (value: Language) => void }) {
+  const t = TEXT[language]
+  const countryUnit = (count: number) => language === 'ko' ? '개국' : count === 1 ? 'country' : 'countries'
   const userId = account?.id ?? null
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
@@ -190,10 +236,10 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
   const filteredCountries = useMemo(() => {
     const query = search.trim().toLocaleLowerCase()
     const matched = query
-      ? countries.filter(country => country.name.toLocaleLowerCase().includes(query) || country.code.toLowerCase().includes(query))
+      ? countries.filter(country => countryDisplayName(country.alpha2, country.name, language).toLocaleLowerCase().includes(query) || country.name.toLocaleLowerCase().includes(query) || country.code.toLowerCase().includes(query))
       : countries
     return [...matched].sort((a, b) => a.name.localeCompare(b.name))
-  }, [countries, search])
+  }, [countries, search, language])
   const selected = selectedCountry ? countryByCode.get(selectedCountry) : undefined
   const visitedCount = visitedCountries.length
   visitedCodesRef.current = new Set(visitedCountries)
@@ -217,21 +263,21 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
     setRecordError('')
     fetch('/api/visits', { signal: controller.signal })
       .then(async response => {
-        if (!response.ok) throw new Error(`방문 기록을 불러오지 못했습니다 (${response.status})`)
+        if (!response.ok) throw new Error(`${t.errorFooter} (${response.status})`)
         return response.json() as Promise<{ visited?: unknown }>
       })
       .then(data => {
-        if (!Array.isArray(data.visited)) throw new Error('방문 기록을 불러오지 못했어요.')
+        if (!Array.isArray(data.visited)) throw new Error(t.visitLoadError)
         setVisitedCountries(data.visited.filter((code): code is string => typeof code === 'string' && /^[A-Z]{3}$/.test(code)))
         setPersistenceStatus('ready')
       })
       .catch(error => {
         if (controller.signal.aborted) return
         setPersistenceStatus('error')
-        setRecordError('방문 기록을 불러오지 못했어요. 다시 시도해 주세요.')
+        setRecordError(t.visitLoadError)
       })
     return () => controller.abort()
-  }, [refreshToken, userId])
+  }, [refreshToken, userId, language])
 
   useEffect(() => {
     if (activeView !== 'ranking') return
@@ -239,13 +285,13 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
     setLeaderboardError('')
     fetch('/api/leaderboard', { signal: controller.signal })
       .then(async response => {
-        if (!response.ok) throw new Error('순위 정보를 불러오지 못했습니다.')
+        if (!response.ok) throw new Error(language === 'ko' ? '순위 정보를 불러오지 못했습니다.' : 'Could not load rankings.')
         return response.json() as Promise<{ leaderboard?: RankedTraveler[] }>
       })
       .then(data => setLeaderboard(Array.isArray(data.leaderboard) ? data.leaderboard : []))
-      .catch(error => { if (!controller.signal.aborted) setLeaderboardError(error instanceof Error ? error.message : '순위 정보를 불러오지 못했습니다.') })
+      .catch(error => { if (!controller.signal.aborted) setLeaderboardError(error instanceof Error ? error.message : language === 'ko' ? '순위 정보를 불러오지 못했습니다.' : 'Could not load rankings.') })
     return () => controller.abort()
-  }, [activeView, visitedCountries])
+  }, [activeView, visitedCountries, language])
 
   const saveProfileName = async () => {
     const displayName = nameDraft.trim()
@@ -254,11 +300,11 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
     try {
       const response = await fetch('/api/profile', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ displayName }) })
       const data = await response.json() as { displayName?: string; error?: string }
-      if (!response.ok) throw new Error(data.error || '별칭을 저장하지 못했습니다.')
+      if (!response.ok) throw new Error(localizedApiError(data.error, language) || t.profileSaveError)
       setProfileName(data.displayName ?? displayName)
       setEditingName(false)
     } catch (error) {
-      setLeaderboardError(error instanceof Error ? error.message : '별칭을 저장하지 못했습니다.')
+      setLeaderboardError(error instanceof Error ? error.message : t.profileSaveError)
     } finally { setSavingName(false) }
   }
 
@@ -369,11 +415,11 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
         method: wasVisited ? 'DELETE' : 'PUT',
       })
       const data = await response.json() as { visited?: unknown; error?: string }
-      if (!response.ok) throw new Error(data.error || `방문 기록 저장에 실패했습니다 (${response.status})`)
-      if (!Array.isArray(data.visited)) throw new Error('방문 기록을 저장하지 못했어요.')
+      if (!response.ok) throw new Error(localizedApiError(data.error, language) || `${t.visitSaveError} (${response.status})`)
+      if (!Array.isArray(data.visited)) throw new Error(t.visitSaveError)
       setVisitedCountries(data.visited.filter((country): country is string => typeof country === 'string' && /^[A-Z]{3}$/.test(country)))
     } catch (error) {
-      setRecordError(error instanceof Error ? error.message : '방문 기록을 저장하지 못했습니다.')
+      setRecordError(error instanceof Error ? error.message : t.visitSaveError)
       setPersistenceStatus('error')
     } finally {
       setSaving(false)
@@ -401,72 +447,73 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
           <div className="brand-mark" aria-hidden="true">🌍</div>
           <div>
             <h1>World Flag Tracker</h1>
-            <p>다녀온 나라를 지도에 기록하세요</p>
+            <p>{t.tagline}</p>
           </div>
         </header>
 
-        <nav className="view-nav" aria-label="화면 선택">
-          <button type="button" className={activeView === 'map' ? 'active' : ''} onClick={() => setActiveView('map')}><span>◎</span> 내 지도</button>
-          <button type="button" className={activeView === 'ranking' ? 'active' : ''} onClick={() => setActiveView('ranking')}><span>♛</span> 여행자 랭킹</button>
+        <nav className="view-nav" aria-label={language === 'ko' ? '화면 선택' : 'Choose a view'}>
+          <button type="button" className={activeView === 'map' ? 'active' : ''} onClick={() => setActiveView('map')}><span>◎</span> {t.map}</button>
+          <button type="button" className={activeView === 'ranking' ? 'active' : ''} onClick={() => setActiveView('ranking')}><span>♛</span> {t.ranking}</button>
         </nav>
 
         <div className="profile-chip">
           <span className="profile-avatar">{account ? [...profileName][0] : '🌐'}</span>
           {!account ? (
             <>
-              <span className="profile-name">게스트로 둘러보는 중</span>
-              <button type="button" onClick={() => onLogin('login')}>로그인</button>
-              <button type="button" onClick={() => onLogin('register')}>가입</button>
+              <span className="profile-name">{t.guest}</span>
+              <button type="button" onClick={() => onLogin('login')}>{t.login}</button>
+              <button type="button" onClick={() => onLogin('register')}>{t.signup}</button>
             </>
           ) : editingName ? (
             <>
-              <input aria-label="여행자 별칭" maxLength={20} value={nameDraft} onChange={event => setNameDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') void saveProfileName() }} />
-              <button type="button" onClick={() => void saveProfileName()} disabled={savingName}>{savingName ? '저장…' : '저장'}</button>
+              <input aria-label={t.nickname} maxLength={20} value={nameDraft} onChange={event => setNameDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') void saveProfileName() }} />
+              <button type="button" onClick={() => void saveProfileName()} disabled={savingName}>{savingName ? t.saving : t.save}</button>
             </>
           ) : (
             <>
-              <span className="profile-name">{profileName || '프로필 불러오는 중'} <small>({account.username})</small></span>
-              <button type="button" onClick={() => { setNameDraft(profileName); setEditingName(true) }}>별칭 변경</button>
+              <span className="profile-name">{profileName || t.profileLoading} <small>({account.username})</small></span>
+              <button type="button" onClick={() => { setNameDraft(profileName); setEditingName(true) }}>{t.saveName}</button>
             </>
           )}
-          {account && <button type="button" className="logout-button" onClick={onLogout} aria-label="로그아웃">나가기</button>}
+          <label className="language-switch" aria-label={t.language}><span>{t.language}</span><select value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="ko">한국어</option><option value="en">English</option></select></label>
+          {account && <button type="button" className="logout-button" onClick={onLogout} aria-label={t.logout}>{t.logout}</button>}
         </div>
 
-        {activeView === 'map' && <section className="stats-card" aria-label="방문 국가 통계">
+        {activeView === 'map' && <section className="stats-card" aria-label={language === 'ko' ? '방문 국가 통계' : 'Visited country statistics'}>
           <div>
             <span className="eyebrow">MY TRAVEL MAP</span>
-            <h2>방문한 나라</h2>
+            <h2>{t.visitedCountries}</h2>
           </div>
-          <div className="stat-number">{visitedCount}<span>개국</span></div>
+          <div className="stat-number">{visitedCount}<span>{countryUnit(visitedCount)}</span></div>
         </section>}
         {persistenceStatus === 'error' && (
           <div className="save-error" role="alert">
-          <span>{recordError || '방문 기록을 불러오지 못했어요.'}</span>
-            <button type="button" onClick={() => setRefreshToken(token => token + 1)}>다시 연결</button>
+          <span>{recordError || t.visitLoadError}</span>
+            <button type="button" onClick={() => setRefreshToken(token => token + 1)}>{t.retry}</button>
           </div>
         )}
 
         {activeView === 'map' && <>
         <div className="country-heading">
-          <h2>국가 목록</h2>
-          <span>{countryStatus === 'ready' ? `${countries.length}개 국가` : '불러오는 중'}</span>
+          <h2>{t.countryList}</h2>
+          <span>{countryStatus === 'ready' ? `${countries.length} ${t.countryCount}` : t.loading}</span>
         </div>
         <label className="search-box">
           <span aria-hidden="true">⌕</span>
           <input
             type="search"
-            placeholder="국가명 또는 코드 검색"
+            placeholder={t.search}
             value={search}
             onChange={event => setSearch(event.target.value)}
-            aria-label="국가명 또는 코드 검색"
+            aria-label={t.search}
           />
-          {search && <button type="button" className="clear-search" onClick={() => setSearch('')} aria-label="검색 지우기">×</button>}
+          {search && <button type="button" className="clear-search" onClick={() => setSearch('')} aria-label={t.clearSearch}>×</button>}
         </label>
 
-        <div className="country-list" aria-label="국가 목록">
-          {countryStatus === 'loading' && <p className="list-message">세계 국가 정보를 불러오고 있어요…</p>}
-          {countryStatus === 'error' && <p className="list-message error-message">국가 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>}
-          {countryStatus === 'ready' && filteredCountries.length === 0 && <p className="list-message">검색 결과가 없습니다.</p>}
+        <div className="country-list" aria-label={t.countryList}>
+          {countryStatus === 'loading' && <p className="list-message">{t.countryLoading}</p>}
+          {countryStatus === 'error' && <p className="list-message error-message">{t.countryError}</p>}
+          {countryStatus === 'ready' && filteredCountries.length === 0 && <p className="list-message">{t.noResults}</p>}
           {filteredCountries.map(country => {
             const isVisited = visitedCountries.includes(country.code)
             const isSelected = selectedCountry === country.code
@@ -479,8 +526,8 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
                 aria-pressed={isSelected}
               >
                 <CountryFlag className="country-flag" alpha2={country.alpha2} />
-                <span className="country-name">{country.name}<small>{country.code}</small></span>
-                <span className={`visit-indicator${isVisited ? ' checked' : ''}`} aria-label={isVisited ? '방문 완료' : '미방문'}>
+                <span className="country-name">{countryDisplayName(country.alpha2, country.name, language)}<small>{country.code}</small></span>
+                <span className={`visit-indicator${isVisited ? ' checked' : ''}`} aria-label={isVisited ? t.visited : t.unvisited}>
                   {isVisited ? '✓' : ''}
                 </span>
               </button>
@@ -491,31 +538,31 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
 
         <footer className="sidebar-footer">
           <span className={`status-dot${persistenceStatus === 'ready' ? '' : ' status-offline'}`} />
-          {!account ? '게스트 모드 · 기록하려면 로그인하세요' : persistenceStatus === 'ready' ? '방문 기록이 준비됐어요' : persistenceStatus === 'loading' ? '방문 기록을 불러오는 중' : '방문 기록을 불러오지 못했어요'}
+          {!account ? t.guestFooter : persistenceStatus === 'ready' ? t.readyFooter : persistenceStatus === 'loading' ? t.loadingFooter : t.errorFooter}
         </footer>
       </aside>
 
-      {activeView === 'map' ? <section className="map-panel" aria-label="세계 지도">
+      {activeView === 'map' ? <section className="map-panel" aria-label={t.mapLabel}>
         <div ref={mapContainer} className="map-canvas" />
-        <div className="map-control-panel" aria-label="지도 표시 설정">
+        <div className="map-control-panel" aria-label={language === 'ko' ? '지도 표시 설정' : 'Map display settings'}>
           <div className="map-control-group projection-control-group">
             <div className="control-title">
               <span>SURFACE</span>
-              <strong>지도 표면</strong>
+              <strong>{t.surface}</strong>
             </div>
-            <div className="projection-choices" role="group" aria-label="지도 표면 방식">
+            <div className="projection-choices" role="group" aria-label={t.surfaceAria}>
               {PROJECTIONS.map(option => (
                 <button
                   type="button"
                   key={option.id}
                   className={`projection-choice${projection === option.id ? ' active' : ''}`}
-                  aria-label={`${option.name}: ${option.detail}`}
+                  aria-label={`${language === 'ko' ? ({globe:'지구본',mercator:'평면', 'vertical-perspective':'원근'} as const)[option.id] : ({globe:'Globe','mercator':'Flat','vertical-perspective':'Perspective'} as const)[option.id]}: ${language === 'ko' ? option.detail : ({globe:'Globe at low zoom, smoothly shifting to a flat view as you zoom in.',mercator:'A familiar rectangular world map.','vertical-perspective':'A spherical view from space.'} as const)[option.id]}`}
                   aria-pressed={projection === option.id}
-                  title={option.detail}
+                  title={language === 'ko' ? option.detail : ({globe:'Globe at low zoom, smoothly shifting to a flat view as you zoom in.',mercator:'A familiar rectangular world map.','vertical-perspective':'A spherical view from space.'} as const)[option.id]}
                   onClick={() => selectProjection(option.id)}
                 >
                   <span aria-hidden="true">{option.icon}</span>
-                  {option.name}
+                  {language === 'ko' ? option.name : ({globe:'Globe',mercator:'Flat','vertical-perspective':'Perspective'} as const)[option.id]}
                 </button>
               ))}
             </div>
@@ -526,36 +573,36 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
           <div className="map-control-group style-control-group">
             <div className="control-title">
               <span>BASEMAP</span>
-              <strong>지도 스타일</strong>
+              <strong>{t.style}</strong>
             </div>
-            <div className="style-choices" role="group" aria-label="지도 스타일">
+            <div className="style-choices" role="group" aria-label={t.styleAria}>
               {MAP_STYLES.map(style => (
                 <button
                   type="button"
                   key={style.id}
                   className={`style-choice tone-${style.tone}${mapStyleId === style.id ? ' active' : ''}`}
-                  aria-label={`${style.name} 지도 스타일`}
+                  aria-label={`${language === 'ko' ? style.name : ({liberty:'Streets',bright:'Color',positron:'Minimal',dark:'Night',fiord:'Fiord',satellite:'Satellite'} as const)[style.id]} ${t.style}`}
                   aria-pressed={mapStyleId === style.id}
-                  title={`${style.name} 스타일로 전환`}
+                  title={language === 'ko' ? `${style.name} 스타일로 전환` : `Switch to ${({liberty:'Streets',bright:'Color',positron:'Minimal',dark:'Night',fiord:'Fiord',satellite:'Satellite'} as const)[style.id]} style`}
                   onClick={() => selectMapStyle(style.id)}
                 >
                   <span className="style-choice-icon" aria-hidden="true">{style.icon}</span>
-                  <span>{style.name}</span>
+                  <span>{language === 'ko' ? style.name : ({liberty:'Streets',bright:'Color',positron:'Minimal',dark:'Night',fiord:'Fiord',satellite:'Satellite'} as const)[style.id]}</span>
                 </button>
               ))}
             </div>
           </div>
         </div>
 
-        {mapStatus === 'loading' && <div className="map-message">지도를 불러오는 중…</div>}
-        {mapStatus === 'error' && <div className="map-message error-message">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>}
+        {mapStatus === 'loading' && <div className="map-message">{t.mapLoading}</div>}
+        {mapStatus === 'error' && <div className="map-message error-message">{t.mapError}</div>}
         {selected && (
           <article className="country-detail">
-            <button type="button" className="detail-close" onClick={() => setSelectedCountry(null)} aria-label="선택 해제">×</button>
+            <button type="button" className="detail-close" onClick={() => setSelectedCountry(null)} aria-label={t.deselect}>×</button>
             <CountryFlag className="detail-flag" alpha2={selected.alpha2} />
             <div className="detail-copy">
-              <h2>{selected.name}</h2>
-              <p>{selected.code} · {visitedCountries.includes(selected.code) ? '방문한 국가' : '아직 방문하지 않은 국가'}</p>
+              <h2>{countryDisplayName(selected.alpha2, selected.name, language)}</h2>
+              <p>{selected.code} · {visitedCountries.includes(selected.code) ? t.visitedCountry : t.notVisitedCountry}</p>
             </div>
             <button
               type="button"
@@ -563,36 +610,46 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
               disabled={persistenceStatus !== 'ready' || saving}
               onClick={() => toggleVisit(selected.code)}
             >
-              {!account ? '로그인 후 기록' : saving ? '저장 중…' : visitedCountries.includes(selected.code) ? '방문 기록 취소' : '방문 기록하기'}
+              {!account ? t.loginToRecord : saving ? t.saving : visitedCountries.includes(selected.code) ? t.cancelVisit : t.recordVisit}
             </button>
           </article>
         )}
-      </section> : <section className="ranking-panel" aria-label="여행자 랭킹">
+      </section> : <section className="ranking-panel" aria-label={t.rankingLabel}>
         <header className="ranking-header">
           <span className="ranking-kicker">WORLD EXPLORERS</span>
-          <h2>세계를 가장 많이 여행한 사람</h2>
-          <p>기록된 방문 국가 수로 보는 여행자 순위</p>
-          <div className="ranking-total">참여 여행자 <strong>{leaderboard.length}</strong></div>
+          <h2>{t.rankingTitle}</h2>
+          <p>{t.rankingSubtitle}</p>
+          <div className="ranking-total">{t.participants} <strong>{leaderboard.length}</strong></div>
         </header>
         {leaderboardError && <p className="ranking-error" role="alert">{leaderboardError}</p>}
-        {!leaderboardError && leaderboard.length === 0 ? <div className="ranking-empty"><span>🧭</span><h3>첫 여행자 기록을 기다리고 있어요</h3><p>내 지도에 방문한 나라를 기록하면 랭킹에 참여할 수 있어요.</p><button type="button" onClick={() => setActiveView('map')}>내 지도에서 기록하기</button></div> : (
+        {!leaderboardError && leaderboard.length === 0 ? <div className="ranking-empty"><span>🧭</span><h3>{t.firstTraveler}</h3><p>{t.rankingPrompt}</p><button type="button" onClick={() => setActiveView('map')}>{t.recordOnMap}</button></div> : (
           <ol className="ranking-list">
             {leaderboard.map((traveler, index) => <li key={traveler.userId} className={`ranking-row${traveler.userId === userId ? ' is-me' : ''}`}>
               <span className={`rank-medal rank-${index + 1}`}>{index < 3 ? ['🥇', '🥈', '🥉'][index] : String(index + 1).padStart(2, '0')}</span>
               <span className="rank-avatar">{[...traveler.displayName][0]}</span>
-              <span className="rank-name"><span className="rank-display-name">{traveler.displayName}</span><span className="rank-username">({traveler.username})</span>{traveler.userId === userId && <small>나</small>}</span>
-              <strong className="rank-count">{traveler.visitedCount}<small>개국</small></strong>
+              <span className="rank-name"><span className="rank-display-name">{traveler.displayName}</span><span className="rank-username">({traveler.username})</span>{traveler.userId === userId && <small>{t.me}</small>}</span>
+              <strong className="rank-count">{traveler.visitedCount}<small>{countryUnit(traveler.visitedCount)}</small></strong>
               <span className="rank-progress"><i style={{ width: `${Math.min(100, (traveler.visitedCount / Math.max(1, leaderboard[0]?.visitedCount ?? 1)) * 100)}%` }} /></span>
             </li>)}
           </ol>
         )}
-        <p className="ranking-note">계정에 저장된 방문 기록을 기준으로 순위를 집계합니다.</p>
+        <p className="ranking-note">{t.rankingNote}</p>
       </section>}
     </main>
   )
 }
 
 export default function App() {
+  const [language, setLanguageState] = useState<Language>(() => {
+    const saved = localStorage.getItem('world-flag-tracker-language')
+    return saved === 'ko' || saved === 'en' ? saved : navigator.language.toLowerCase().startsWith('ko') ? 'ko' : 'en'
+  })
+  const setLanguage = (next: Language) => {
+    localStorage.setItem('world-flag-tracker-language', next)
+    document.documentElement.lang = next
+    setLanguageState(next)
+  }
+  const t = TEXT[language]
   const [account, setAccount] = useState<Account | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [authUnavailable, setAuthUnavailable] = useState(false)
@@ -600,11 +657,15 @@ export default function App() {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
 
   useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
+
+  useEffect(() => {
     const controller = new AbortController()
     fetch('/api/me', { signal: controller.signal })
       .then(async response => {
         if (response.status === 401) return null
-        if (!response.ok) throw new Error('로그인 서버에 연결할 수 없습니다.')
+        if (!response.ok) throw new Error(t.serverUnavailable)
         const data = await response.json() as { account?: Account }
         return data.account ?? null
       })
@@ -619,24 +680,28 @@ export default function App() {
     setAccount(null)
   }
 
-  if (authLoading) return <div className="auth-loading">지도와 기록을 준비하는 중…</div>
+  if (authLoading) return <div className="auth-loading">{t.authLoading}</div>
   return <>
     <TrackerApp
       account={account}
+      language={language}
+      setLanguage={setLanguage}
       onLogout={() => void logout()}
       onLogin={mode => { setAuthMode(mode ?? 'login'); setAuthOpen(true) }}
     />
     {authOpen && !account && <AuthScreen
       key={authMode}
       initialMode={authMode}
+      language={language}
       onAuthenticated={currentAccount => { setAccount(currentAccount); setAuthOpen(false) }}
       onClose={() => setAuthOpen(false)}
-      serverError={authUnavailable ? '로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.' : ''}
+      serverError={authUnavailable ? t.loginUnavailable : ''}
     />}
   </>
 }
 
-function AuthScreen({ onAuthenticated, serverError, onClose, initialMode }: { onAuthenticated: (account: Account) => void; serverError: string; onClose: () => void; initialMode: 'login' | 'register' }) {
+function AuthScreen({ onAuthenticated, serverError, onClose, initialMode, language }: { onAuthenticated: (account: Account) => void; serverError: string; onClose: () => void; initialMode: 'login' | 'register'; language: Language }) {
+  const t = TEXT[language]
   const [mode, setMode] = useState<'login' | 'register'>(initialMode)
   const [username, setUsername] = useState('')
   const [displayName, setDisplayName] = useState('')
@@ -645,17 +710,17 @@ function AuthScreen({ onAuthenticated, serverError, onClose, initialMode }: { on
   const [error, setError] = useState(serverError)
   const [busy, setBusy] = useState(false)
   const passwordCriteria = [
-    { label: '8~128자', valid: password.length >= 8 && password.length <= 128 },
-    { label: '영문 대문자 포함', valid: /[A-Z]/.test(password) },
-    { label: '숫자 포함', valid: /[0-9]/.test(password) },
-    { label: '특수문자 포함', valid: /[^A-Za-z0-9]/.test(password) },
+    { label: language === 'ko' ? '8~128자' : '8–128 characters', valid: password.length >= 8 && password.length <= 128 },
+    { label: language === 'ko' ? '영문 대문자 포함' : 'An uppercase letter', valid: /[A-Z]/.test(password) },
+    { label: language === 'ko' ? '숫자 포함' : 'A number', valid: /[0-9]/.test(password) },
+    { label: language === 'ko' ? '특수문자 포함' : 'A symbol', valid: /[^A-Za-z0-9]/.test(password) },
   ]
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError('')
-    if (mode === 'register' && passwordCriteria.some(criteria => !criteria.valid)) return setError('비밀번호 조건을 모두 충족해 주세요.')
-    if (mode === 'register' && password !== passwordAgain) return setError('비밀번호가 서로 다릅니다.')
+    if (mode === 'register' && passwordCriteria.some(criteria => !criteria.valid)) return setError(t.passwordCriteria)
+    if (mode === 'register' && password !== passwordAgain) return setError(t.passwordMismatch)
     setBusy(true)
     try {
       const response = await fetch(`/api/auth/${mode}`, {
@@ -664,34 +729,34 @@ function AuthScreen({ onAuthenticated, serverError, onClose, initialMode }: { on
         body: JSON.stringify({ username, password, ...(mode === 'register' ? { displayName } : {}) }),
       })
       const data = await response.json() as { account?: Account; error?: string }
-      if (!response.ok || !data.account) throw new Error(data.error || '요청을 처리하지 못했습니다.')
+      if (!response.ok || !data.account) throw new Error(localizedApiError(data.error, language) || t.requestFailed)
       onAuthenticated(data.account)
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : '로그인 서버에 연결할 수 없습니다.')
+      setError(submitError instanceof Error ? submitError.message : t.serverUnavailable)
     } finally { setBusy(false) }
   }
 
   return <main className="auth-screen auth-modal">
     <section className="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-      <button type="button" className="auth-close" onClick={onClose} aria-label="로그인 창 닫기">×</button>
+      <button type="button" className="auth-close" onClick={onClose} aria-label={t.authClose}>×</button>
       <div className="auth-brand-mark">🌍</div>
       <span className="auth-kicker">WORLD FLAG TRACKER</span>
-      <h1 id="auth-title">{mode === 'login' ? '로그인하고 여행을 기록해요' : '여행 기록을 시작해요'}</h1>
-      <p className="auth-intro">{mode === 'login' ? '로그인해 여행 기록을 이어서 확인하세요.' : '가입해 방문 기록과 랭킹을 시작하세요.'}</p>
-      <div className="auth-tabs" role="tablist" aria-label="계정 메뉴">
-        <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setError('') }}>로그인</button>
-        <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'active' : ''} onClick={() => { setMode('register'); setError('') }}>회원가입</button>
+      <h1 id="auth-title">{mode === 'login' ? t.loginTitle : t.signupTitle}</h1>
+      <p className="auth-intro">{mode === 'login' ? t.loginIntro : t.signupIntro}</p>
+      <div className="auth-tabs" role="tablist" aria-label={t.accountMenu}>
+        <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setError('') }}>{t.login}</button>
+        <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'active' : ''} onClick={() => { setMode('register'); setError('') }}>{language === 'ko' ? '회원가입' : 'Create account'}</button>
       </div>
       <form className="auth-form" onSubmit={event => void submit(event)}>
-        {mode === 'register' && <label>여행자 별칭<input required maxLength={20} autoComplete="nickname" placeholder="랭킹에 표시할 이름" value={displayName} onChange={event => setDisplayName(event.target.value)} /></label>}
-        <label>아이디<input required minLength={3} maxLength={20} autoComplete="username" placeholder="영문, 숫자, 밑줄 3~20자" value={username} onChange={event => setUsername(event.target.value)} /></label>
-        <label>비밀번호<input required minLength={8} maxLength={128} type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'login' ? '비밀번호를 입력해 주세요' : '대문자·숫자·특수문자 포함'} value={password} onChange={event => setPassword(event.target.value)} /></label>
-        {mode === 'register' && <ul className="password-rules" aria-label="비밀번호 조건">
+        {mode === 'register' && <label>{t.travelerNickname}<input required maxLength={20} autoComplete="nickname" placeholder={t.leaderboardName} value={displayName} onChange={event => setDisplayName(event.target.value)} /></label>}
+        <label>{t.username}<input required minLength={3} maxLength={20} autoComplete="username" placeholder={t.usernamePlaceholder} value={username} onChange={event => setUsername(event.target.value)} /></label>
+        <label>{t.password}<input required minLength={8} maxLength={128} type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'login' ? t.passwordPlaceholder : t.passwordRulePlaceholder} value={password} onChange={event => setPassword(event.target.value)} /></label>
+        {mode === 'register' && <ul className="password-rules" aria-label={t.passwordRules}>
           {passwordCriteria.map(criteria => <li className={criteria.valid ? 'met' : ''} key={criteria.label}><span>{criteria.valid ? '✓' : '○'}</span>{criteria.label}</li>)}
         </ul>}
-        {mode === 'register' && <label>비밀번호 확인<input required minLength={8} maxLength={128} type="password" autoComplete="new-password" placeholder="비밀번호를 다시 입력해 주세요" value={passwordAgain} onChange={event => setPasswordAgain(event.target.value)} /></label>}
+        {mode === 'register' && <label>{t.passwordAgain}<input required minLength={8} maxLength={128} type="password" autoComplete="new-password" placeholder={t.passwordAgainPlaceholder} value={passwordAgain} onChange={event => setPasswordAgain(event.target.value)} /></label>}
         {error && <p className="auth-error" role="alert">{error}</p>}
-        <button className="auth-submit" type="submit" disabled={busy}>{busy ? '처리 중…' : mode === 'login' ? '로그인' : '계정 만들기'}</button>
+        <button className="auth-submit" type="submit" disabled={busy}>{busy ? t.processing : mode === 'login' ? t.login : t.createAccount}</button>
       </form>
     </section>
   </main>
