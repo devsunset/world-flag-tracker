@@ -882,22 +882,22 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         </nav>
 
         <div className="profile-chip">
-          <span className="profile-avatar">{account ? [...profileName][0] : '🌐'}</span>
-          {!account ? (
-            <>
+          <div className="profile-identity">
+            <span className="profile-avatar">{account ? [...profileName][0] : '🌐'}</span>
+            {!account ? <>
               <span className="profile-name">{t.guest}</span>
               <button type="button" onClick={() => onLogin('login')}>{t.login}</button>
               <button type="button" onClick={() => onLogin('register')}>{t.signup}</button>
-            </>
-          ) : (
-            <>
+            </> : <>
               <span className="profile-name">{profileName || t.profileLoading} <small>({account.username})</small></span>
               <button type="button" onClick={() => { setNameDraft(profileName); setProfileNameError(''); setEditingName(true) }}>{t.saveName}</button>
-            </>
-          )}
-          <label className="language-switch" aria-label={t.language}><span>{t.language}</span><select value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="ko">한국어</option><option value="en">English</option></select></label>
-          <label className="theme-switch" aria-label={t.themeLabel}><span aria-hidden="true">◐</span><select value={theme} onChange={event => setTheme(event.target.value as Theme)} aria-label={t.themeLabel}><option value="dark">{t.themeDark}</option><option value="light">{t.themeLight}</option><option value="ocean">{t.themeOcean}</option><option value="forest">{t.themeForest}</option></select></label>
-          {account && <button type="button" className="logout-button" onClick={onLogout} aria-label={t.logout}>{t.logout}</button>}
+            </>}
+          </div>
+          <div className="profile-preferences">
+            <label className="language-switch" aria-label={t.language}><span>{t.language}</span><select value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="ko">한국어</option><option value="en">English</option></select></label>
+            <label className="theme-switch" aria-label={t.themeLabel}><span aria-hidden="true">◐</span><select value={theme} onChange={event => setTheme(event.target.value as Theme)} aria-label={t.themeLabel}><option value="dark">{t.themeDark}</option><option value="light">{t.themeLight}</option><option value="ocean">{t.themeOcean}</option><option value="forest">{t.themeForest}</option></select></label>
+            {account && <button type="button" className="logout-button" onClick={onLogout} aria-label={t.logout}>{t.logout}</button>}
+          </div>
         </div>
 
         {activeView === 'map' && <section className="stats-card" aria-label={language === 'ko' ? '방문 국가와 지역 통계' : 'Visited countries and places'}>
