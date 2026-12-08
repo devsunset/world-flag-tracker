@@ -1,0 +1,8 @@
+/node_modules/
+**/node_modules/
+/.cline/
+/.vscode/
+/global-rules
+client/dist/
+server/.env
+.runtime/

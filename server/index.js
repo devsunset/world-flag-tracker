@@ -1,0 +1,217 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { promisify } = require('node:util');
+const express = require('express');
+const { MongoClient } = require('mongodb');
+
+function loadLocalEnvironment() {
+  const envPath = path.join(__dirname, '.env');
+  if (!fs.existsSync(envPath)) return;
+  for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const separator = trimmed.indexOf('=');
+    if (separator < 1) continue;
+    const key = trimmed.slice(0, separator).trim();
+    let value = trimmed.slice(separator + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+    if (process.env[key] === undefined) process.env[key] = value;
+  }
+}
+
+loadLocalEnvironment();
+
+const PORT = Number(process.env.PORT || 4000);
+const HOST = process.env.HOST || '127.0.0.1';
+const MONGODB_URI = process.env.MONGODB_URI;
+const DATABASE_NAME = process.env.MONGODB_DB || 'world_flag_tracker';
+const SESSION_COOKIE = 'wft_session';
+const SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+const scrypt = promisify(crypto.scrypt);
+const app = express();
+app.use(express.json({ limit: '20kb' }));
+
+function reportDatabaseError(res, error) {
+  console.error('MongoDB operation failed:', error.message);
+  res.status(500).json({ error: '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' });
+}
+
+function getCookie(req, key) {
+  const cookies = (req.headers.cookie || '').split(';');
+  for (const cookie of cookies) {
+    const separator = cookie.indexOf('=');
+    if (separator > -1 && cookie.slice(0, separator).trim() === key) return decodeURIComponent(cookie.slice(separator + 1).trim());
+  }
+  return '';
+}
+
+function sessionCookie(token, maxAge) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  return `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+}
+
+async function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+  const derived = await scrypt(password, salt, 64);
+  return { salt, hash: derived.toString('hex') };
+}
+
+async function startServer() {
+  if (!MONGODB_URI) throw new Error('MONGODB_URI가 설정되지 않았습니다. server/.env.sample을 server/.env로 복사한 뒤 연결 문자열을 입력하세요.');
+
+  const mongoClient = new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 7000 });
+  await mongoClient.connect();
+  const database = mongoClient.db(DATABASE_NAME);
+  await database.command({ ping: 1 });
+
+  const accounts = database.collection('accounts');
+  const sessions = database.collection('sessions');
+  const visits = database.collection('visits');
+  const legacyClaims = database.collection('migrationClaims');
+  await accounts.createIndex({ username: 1 }, { unique: true });
+  await sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+  async function requireUser(req, res, next) {
+    try {
+      const token = getCookie(req, SESSION_COOKIE);
+      if (!token) return res.status(401).json({ error: '로그인이 필요합니다.' });
+      const session = await sessions.findOne({ tokenHash: crypto.createHash('sha256').update(token).digest('hex'), expiresAt: { $gt: new Date() } });
+      if (!session) return res.status(401).json({ error: '로그인 세션이 만료됐습니다.' });
+      const account = await accounts.findOne({ _id: session.accountId }, { projection: { username: 1, displayName: 1, createdAt: 1 } });
+      if (!account) return res.status(401).json({ error: '계정을 확인할 수 없습니다.' });
+      req.account = account;
+      req.sessionId = session._id;
+      next();
+    } catch (error) { reportDatabaseError(res, error); }
+  }
+
+  async function createSession(account, res) {
+    const token = crypto.randomBytes(32).toString('base64url');
+    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+    await sessions.insertOne({ tokenHash: crypto.createHash('sha256').update(token).digest('hex'), accountId: account._id, expiresAt, createdAt: new Date() });
+    res.setHeader('Set-Cookie', sessionCookie(token, Math.floor(SESSION_TTL_MS / 1000)));
+  }
+
+  app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+
+  app.post('/api/auth/register', async (req, res) => {
+    const username = typeof req.body?.username === 'string' ? req.body.username.trim().toLowerCase() : '';
+    const displayName = typeof req.body?.displayName === 'string' ? req.body.displayName.trim() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) return res.status(400).json({ error: '아이디는 영문 소문자, 숫자, 밑줄로 3~20자 입력해 주세요.' });
+    if (!displayName || displayName.length > 20) return res.status(400).json({ error: '별칭은 1~20자로 입력해 주세요.' });
+    if (password.length < 8 || password.length > 128) return res.status(400).json({ error: '비밀번호는 8~128자로 입력해 주세요.' });
+    if (!/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+      return res.status(400).json({ error: '비밀번호에 영문 대문자, 숫자, 특수문자를 각각 1개 이상 포함해 주세요.' });
+    }
+    try {
+      const passwordRecord = await hashPassword(password);
+      const account = { _id: crypto.randomUUID(), username, displayName, ...passwordRecord, createdAt: new Date() };
+      await accounts.insertOne(account);
+
+      // Assign the original single-user list to the first real account once.
+      if (await accounts.countDocuments() === 1) {
+        try {
+          await legacyClaims.insertOne({ _id: 'default-visits-claimed', accountId: account._id, claimedAt: new Date() });
+          const legacyRecord = await visits.findOne({ _id: 'default' });
+          if (legacyRecord?.visited?.length) await visits.updateOne({ _id: account._id }, { $set: { visited: legacyRecord.visited, updatedAt: new Date() } }, { upsert: true });
+        } catch (error) { if (error.code !== 11000) throw error; }
+      }
+      await createSession(account, res);
+      res.status(201).json({ account: { id: account._id, username, displayName } });
+    } catch (error) {
+      if (error.code === 11000) return res.status(409).json({ error: '이미 사용 중인 아이디입니다.' });
+      reportDatabaseError(res, error);
+    }
+  });
+
+  app.post('/api/auth/login', async (req, res) => {
+    const username = typeof req.body?.username === 'string' ? req.body.username.trim().toLowerCase() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    try {
+      const account = await accounts.findOne({ username });
+      if (!account) return res.status(401).json({ error: '아이디 또는 비밀번호를 확인해 주세요.' });
+      const candidate = await hashPassword(password, account.salt);
+      const expected = Buffer.from(account.hash, 'hex');
+      const actual = Buffer.from(candidate.hash, 'hex');
+      if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return res.status(401).json({ error: '아이디 또는 비밀번호를 확인해 주세요.' });
+      await createSession(account, res);
+      res.json({ account: { id: account._id, username: account.username, displayName: account.displayName } });
+    } catch (error) { reportDatabaseError(res, error); }
+  });
+
+  app.post('/api/auth/logout', async (req, res) => {
+    try {
+      const token = getCookie(req, SESSION_COOKIE);
+      if (token) await sessions.deleteOne({ tokenHash: crypto.createHash('sha256').update(token).digest('hex') });
+      res.setHeader('Set-Cookie', sessionCookie('', 0));
+      res.json({ ok: true });
+    } catch (error) { reportDatabaseError(res, error); }
+  });
+
+  app.get('/api/me', requireUser, (req, res) => res.json({ account: { id: req.account._id, username: req.account.username, displayName: req.account.displayName } }));
+
+  app.put('/api/profile', requireUser, async (req, res) => {
+    const displayName = typeof req.body?.displayName === 'string' ? req.body.displayName.trim() : '';
+    if (!displayName || displayName.length > 20) return res.status(400).json({ error: '별칭은 1~20자로 입력해 주세요.' });
+    try {
+      await accounts.updateOne({ _id: req.account._id }, { $set: { displayName, updatedAt: new Date() } });
+      res.json({ displayName });
+    } catch (error) { reportDatabaseError(res, error); }
+  });
+
+  app.get('/api/leaderboard', async (_req, res) => {
+    try {
+      const [allAccounts, allVisits] = await Promise.all([
+        accounts.find({}, { projection: { username: 1, displayName: 1 } }).toArray(),
+        visits.find({ _id: { $ne: 'default' } }).toArray(),
+      ]);
+      const visitCount = new Map(allVisits.map(record => [record._id, Array.isArray(record.visited) ? record.visited.length : 0]));
+      const leaderboard = allAccounts
+        .map(account => ({ userId: account._id, username: account.username, displayName: account.displayName, visitedCount: visitCount.get(account._id) ?? 0 }))
+        .sort((a, b) => b.visitedCount - a.visitedCount || a.displayName.localeCompare(b.displayName));
+      res.json({ leaderboard });
+    } catch (error) { reportDatabaseError(res, error); }
+  });
+
+  app.get('/api/visits', requireUser, async (req, res) => {
+    try {
+      const record = await visits.findOne({ _id: req.account._id });
+      res.json({ visited: record?.visited ?? [] });
+    } catch (error) { reportDatabaseError(res, error); }
+  });
+
+  app.put('/api/visits/:countryCode', requireUser, async (req, res) => {
+    const countryCode = req.params.countryCode.toUpperCase();
+    if (!/^[A-Z]{3}$/.test(countryCode)) return res.status(400).json({ error: '국가 코드는 영문 대문자 3자리여야 합니다.' });
+    try {
+      await visits.updateOne({ _id: req.account._id }, { $addToSet: { visited: countryCode }, $set: { updatedAt: new Date() } }, { upsert: true });
+      const record = await visits.findOne({ _id: req.account._id });
+      res.json({ visited: record?.visited ?? [] });
+    } catch (error) { reportDatabaseError(res, error); }
+  });
+
+  app.delete('/api/visits/:countryCode', requireUser, async (req, res) => {
+    const countryCode = req.params.countryCode.toUpperCase();
+    if (!/^[A-Z]{3}$/.test(countryCode)) return res.status(400).json({ error: '국가 코드는 영문 대문자 3자리여야 합니다.' });
+    try {
+      await visits.updateOne({ _id: req.account._id }, { $pull: { visited: countryCode }, $set: { updatedAt: new Date() } });
+      const record = await visits.findOne({ _id: req.account._id });
+      res.json({ visited: record?.visited ?? [] });
+    } catch (error) { reportDatabaseError(res, error); }
+  });
+
+  const server = app.listen(PORT, HOST, () => {
+    console.log(`World Flag Tracker API ready at http://${HOST}:${PORT}`);
+    console.log(`MongoDB connected; database: ${DATABASE_NAME}`);
+  });
+
+  const shutdown = async () => { server.close(); await mongoClient.close(); process.exit(0); };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}
+
+startServer().catch(error => {
+  console.error(`Server startup failed: ${error.message}`);
+  process.exit(1);
+});

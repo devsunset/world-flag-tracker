@@ -1,0 +1,12 @@
+{
+  "name": "world-flag-tracker-server",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start:dev": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mongodb": "^7.10.0"
+  }
+}
