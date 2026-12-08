@@ -172,7 +172,8 @@ button { color: inherit; }
 .map-canvas .maplibregl-map { font: inherit; }
 .map-canvas .maplibregl-ctrl-group { overflow: hidden; border: 1px solid #43536b; border-radius: 10px; background: #121e30eF; box-shadow: 0 5px 18px #0005; }
 .map-canvas .maplibregl-ctrl-group button { filter: invert(.86) hue-rotate(175deg); }
-.map-action-hint { position: absolute; z-index: 2; right: 20px; bottom: 105px; padding: 8px 11px; border: 1px solid #40536e; border-radius: 9px; background: #101b2cf0; box-shadow: 0 5px 16px #0005; color: #dce7f7; font-size: 10px; pointer-events: none; }
+.map-action-hint { position: absolute; z-index: 2; right: 20px; bottom: 105px; padding: 8px 11px; border: 1px solid #40536e; border-radius: 9px; background: #101b2cf0; box-shadow: 0 5px 16px #0005; color: #dce7f7; cursor: pointer; font: inherit; font-size: 10px; }
+.map-action-mobile { display: none; }
 .visited-country-marker { position: relative; display: block; width: 34px; height: 38px; padding: 0; border: 0; background: transparent; cursor: pointer; filter: drop-shadow(0 2px 4px #061326c9); transition: transform .15s ease; }
 .visited-country-marker::before { position: absolute; top: 0; left: 2px; width: 26px; height: 20px; border: 2px solid #f4c65b; border-radius: 6px; background: #203b63; content: ''; }
 .visited-country-marker::after { position: absolute; bottom: 2px; left: 12px; width: 9px; height: 9px; border-radius: 1px; background: #f4c65b; content: ''; transform: rotate(45deg); }
@@ -290,6 +291,11 @@ button { color: inherit; }
   .style-control-group { align-items: stretch; flex-direction: column; gap: 4px; }
   .style-control-group .control-title { min-width: 0; flex-direction: row; align-items: center; justify-content: space-between; }
   .style-choices { width: 100%; }
+}
+
+@media (pointer: coarse) {
+  .map-action-desktop { display: none; }
+  .map-action-mobile { display: inline; }
 }
 @media (max-width: 650px) {
   .app-shell { flex-direction: column-reverse; }
