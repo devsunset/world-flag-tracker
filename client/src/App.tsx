@@ -54,7 +54,7 @@ const TEXT = {
     authLoading:'지도와 기록을 준비하는 중…', serverUnavailable:'로그인 서버에 연결할 수 없습니다.', nickname:'여행자 별칭', profileSaveError:'별칭을 저장하지 못했습니다.', visitLoadError:'방문 기록을 불러오지 못했어요. 다시 시도해 주세요.', visitSaveError:'방문 기록을 저장하지 못했어요.',
     authClose:'로그인 창 닫기', loginTitle:'로그인하고 여행을 기록해요', signupTitle:'여행 기록을 시작해요', loginIntro:'로그인해 여행 기록을 이어서 확인하세요.', signupIntro:'가입해 방문 기록과 랭킹을 시작하세요.', accountMenu:'계정 메뉴', travelerNickname:'여행자 별칭', leaderboardName:'랭킹에 표시할 이름', username:'아이디', usernamePlaceholder:'영문, 숫자, 밑줄 3~20자', password:'비밀번호', passwordPlaceholder:'비밀번호를 입력해 주세요', passwordRulePlaceholder:'대문자·숫자·특수문자 포함', passwordRules:'비밀번호 조건', passwordAgain:'비밀번호 확인', passwordAgainPlaceholder:'비밀번호를 다시 입력해 주세요', processing:'처리 중…', createAccount:'계정 만들기', passwordCriteria:'비밀번호 조건을 모두 충족해 주세요.', passwordMismatch:'비밀번호가 서로 다릅니다.', requestFailed:'요청을 처리하지 못했습니다.', loginUnavailable:'로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.',
     mapLabel:'세계 지도', rankingLabel:'여행자 랭킹', language:'언어', themeLabel:'화면 색상', themeDark:'다크', themeLight:'밝은색', themeOcean:'바다색', themeForest:'숲색', doubleClickHelp:'지도 더블클릭 후 위치를 확인하고 저장하세요',
-    addPlace:'방문 위치 추가', pickPlace:'지도에서 위치를 선택하세요', pickPlaceHint:'방문한 도시나 장소를 찍어 주세요.', placeName:'도시·지역명', savePlace:'위치 저장', cancel:'취소', placeSaveError:'위치를 저장하지 못했어요.', noPlaces:'저장된 방문 위치가 없습니다.', removePlace:'위치 삭제', coordinate:'좌표', placeLookupLoading:'도시·지역명을 확인하는 중…', placeLookupError:'이 위치의 이름을 확인하지 못했어요.', retryLookup:'다시 찾기', detectedFromMap:'지도에서 자동으로 찾음',
+    addPlace:'방문 위치 추가', pickPlace:'지도에서 위치를 선택하세요', pickPlaceHint:'방문한 도시나 장소를 찍어 주세요.', placeName:'도시·지역명', savePlace:'위치 저장', cancel:'취소', placeSaveError:'위치를 저장하지 못했어요.', noPlaces:'저장된 방문 위치가 없습니다.', removePlace:'위치 삭제', confirmRemovePlace:'{name} 방문 위치를 삭제할까요?', coordinate:'좌표', placeLookupLoading:'도시·지역명을 확인하는 중…', placeLookupError:'이 위치의 이름을 확인하지 못했어요.', retryLookup:'다시 찾기', detectedFromMap:'지도에서 자동으로 찾음',
   },
   en: {
     tagline:'Mark the countries you have visited', map:'My Map', ranking:'Traveler Ranking', guest:'Browsing as a guest', login:'Log in', signup:'Sign up', save:'Save', saving:'Saving…', saveName:'Edit name', logout:'Log out', profileLoading:'Loading profile',
@@ -65,7 +65,7 @@ const TEXT = {
     authLoading:'Preparing your map and records…', serverUnavailable:'Could not connect to the login server.', nickname:'Display name', profileSaveError:'Could not save your display name.', visitLoadError:'Could not load your travel records. Please try again.', visitSaveError:'Could not save your travel records.',
     authClose:'Close login dialog', loginTitle:'Log in to track your travels', signupTitle:'Start tracking your travels', loginIntro:'Log in to continue viewing your travel records.', signupIntro:'Create an account to save visits and join the ranking.', accountMenu:'Account menu', travelerNickname:'Display name', leaderboardName:'Name shown in rankings', username:'Username', usernamePlaceholder:'3–20 letters, numbers, or underscores', password:'Password', passwordPlaceholder:'Enter your password', passwordRulePlaceholder:'Uppercase, number, and symbol required', passwordRules:'Password requirements', passwordAgain:'Confirm password', passwordAgainPlaceholder:'Enter your password again', processing:'Processing…', createAccount:'Create account', passwordCriteria:'Please meet all password requirements.', passwordMismatch:'Passwords do not match.', requestFailed:'The request could not be completed.', loginUnavailable:'Could not log in. Please try again shortly.',
     mapLabel:'World map', rankingLabel:'Traveler ranking', language:'Language', themeLabel:'Theme', themeDark:'Dark', themeLight:'Light', themeOcean:'Ocean', themeForest:'Forest', doubleClickHelp:'Double-click the map, review the place, and confirm',
-    addPlace:'Add visited place', pickPlace:'Choose a location on the map', pickPlaceHint:'Click the city or place you visited.', placeName:'City or region', savePlace:'Save location', cancel:'Cancel', placeSaveError:'Could not save the location.', noPlaces:'No saved locations for this country.', removePlace:'Remove location', coordinate:'Coordinates', placeLookupLoading:'Finding the city or region…', placeLookupError:'Could not identify this location.', retryLookup:'Try again', detectedFromMap:'Detected from map',
+    addPlace:'Add visited place', pickPlace:'Choose a location on the map', pickPlaceHint:'Click the city or place you visited.', placeName:'City or region', savePlace:'Save location', cancel:'Cancel', placeSaveError:'Could not save the location.', noPlaces:'No saved locations for this country.', removePlace:'Remove location', confirmRemovePlace:'Delete the saved place "{name}"?', coordinate:'Coordinates', placeLookupLoading:'Finding the city or region…', placeLookupError:'Could not identify this location.', retryLookup:'Try again', detectedFromMap:'Detected from map',
   },
 } as const
 
@@ -678,6 +678,9 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   }
 
   const deletePlace = async (placeId: string) => {
+    const placeToDelete = savedPlaces.find(place => place.id === placeId)
+    const confirmMessage = t.confirmRemovePlace.replace('{name}', placeToDelete?.name ?? t.removePlace)
+    if (!window.confirm(confirmMessage)) return
     try {
       const response = await fetch(`/api/places/${encodeURIComponent(placeId)}`, { method: 'DELETE' })
       const data = await response.json() as { places?: SavedPlace[]; visited?: string[]; error?: string }
@@ -913,16 +916,6 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
               <h2>{countryDisplayName(selected.alpha2, selected.name, language)}</h2>
               <p>{selected.code} · {visitedCountries.includes(selected.code) ? t.visitedCountry : t.notVisitedCountry}</p>
             </div>
-            <button type="button" className="add-place-button" onClick={() => {
-              if (!account) { onLogin('login'); return }
-              setRecordError('')
-              setPlacePickMode(true)
-              setPendingPlace(null)
-              placeLookupRequest.current += 1
-              setPlaceLookupStatus('idle')
-              setActivePlaceId(null)
-              if (countryCollection.current && map.current) focusMapOnCountry(map.current, countryCollection.current, selected.alpha2, 4)
-            }}>{t.addPlace}</button>
             {savedPlaces.some(place => place.countryCode === selected.code) && <div className="country-place-list">
               <strong>{language === 'ko' ? '기록한 위치' : 'Saved places'}</strong>
               {savedPlaces.filter(place => place.countryCode === selected.code).map(place => <div className={`country-place-row${activePlaceId === place.id ? ' active' : ''}`} key={place.id}>
