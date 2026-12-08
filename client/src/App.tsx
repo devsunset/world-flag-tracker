@@ -161,6 +161,23 @@ function attachCountryLayers(
   }
 }
 
+function countryCenter(feature: GeoJSON.Feature<GeoJSON.Geometry, Record<string, unknown>>): [number, number] | null {
+  const bounds = new maplibregl.LngLatBounds()
+  const includeCoordinates = (value: unknown) => {
+    if (!Array.isArray(value)) return
+    if (typeof value[0] === 'number' && typeof value[1] === 'number') {
+      bounds.extend([value[0], value[1]])
+      return
+    }
+    value.forEach(includeCoordinates)
+  }
+  if ('coordinates' in feature.geometry) includeCoordinates(feature.geometry.coordinates)
+  else feature.geometry.geometries.forEach(geometry => {
+    if ('coordinates' in geometry) includeCoordinates(geometry.coordinates)
+  })
+  return bounds.isEmpty() ? null : [bounds.getCenter().lng, bounds.getCenter().lat]
+}
+
 function CountryFlag({ alpha2, className }: { alpha2: string; className: string }) {
   if (!/^[A-Z]{2}$/.test(alpha2)) return <span className={className} aria-hidden="true">🌐</span>
   return <span className={className} aria-hidden="true"><img src={`/flags/${alpha2.toLowerCase()}.svg`} alt="" loading="lazy" /></span>
@@ -208,6 +225,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage }: { acc
   const userId = account?.id ?? null
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
+  const visitMarkers = useRef(new Map<string, maplibregl.Marker>())
   const countryCollection = useRef<CountryCollection | null>(null)
   const visitedCodesRef = useRef(new Set<string>())
   const selectedCountryRef = useRef<string | null>(null)
@@ -400,6 +418,41 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage }: { acc
       )
     }
   }, [countries, selectedCountry, visitedCountries])
+
+  useEffect(() => {
+    const mapInstance = map.current
+    const collection = countryCollection.current
+    if (!mapInstance || !collection || countryStatus !== 'ready') return
+
+    for (const [code, marker] of visitMarkers.current) {
+      if (!visitedCountries.includes(code)) {
+        marker.remove()
+        visitMarkers.current.delete(code)
+      }
+    }
+
+    const countryMap = new Map(countries.map(country => [country.code, country]))
+    for (const code of visitedCountries) {
+      if (visitMarkers.current.has(code)) continue
+      const country = countryMap.get(code)
+      const feature = collection.features.find(item => item.id === code)
+      if (!country || !feature) continue
+      const center = countryCenter(feature)
+      if (!center) continue
+
+      const markerElement = document.createElement('button')
+      markerElement.type = 'button'
+      markerElement.className = 'visited-country-marker'
+      markerElement.setAttribute('aria-label', `${countryDisplayName(country.alpha2, country.name, language)} · ${TEXT[language].visited}`)
+      markerElement.title = countryDisplayName(country.alpha2, country.name, language)
+      markerElement.addEventListener('click', event => {
+        event.stopPropagation()
+        setSelectedCountry(code)
+      })
+      const marker = new maplibregl.Marker({ element: markerElement, anchor: 'bottom' }).setLngLat(center).addTo(mapInstance)
+      visitMarkers.current.set(code, marker)
+    }
+  }, [countries, visitedCountries, countryStatus, language])
 
   const toggleVisit = async (code: string) => {
     if (!account) {
