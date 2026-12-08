@@ -69,6 +69,7 @@ button { color: inherit; }
 .country-row:hover { border-color: #273851; background: #162238; }
 .country-row.is-selected { border-color: #3676bf80; background: #1b3150; }
 .country-flag { display: grid; width: 28px; height: 25px; flex: 0 0 28px; place-items: center; border-radius: 6px; background: #18243a; font-size: 17px; }
+.country-flag img { display: block; width: 22px; height: 16px; border-radius: 2px; object-fit: cover; box-shadow: 0 1px 3px #0006; }
 .country-name { display: flex; flex: 1; align-items: baseline; justify-content: space-between; gap: 8px; color: #c7d2e3; font-size: 12px; font-weight: 600; }
 .country-name small { color: #687991; font-size: 9px; font-weight: 600; letter-spacing: .5px; }
 .visit-indicator { display: grid; width: 18px; height: 18px; flex: 0 0 18px; place-items: center; border: 1px solid #43516a; border-radius: 6px; color: #fff; font-size: 11px; }
@@ -170,13 +171,14 @@ button { color: inherit; }
 .map-legend { position: absolute; top: 94px; left: 20px; display: flex; align-items: center; gap: 14px; padding: 8px 11px; border: 1px solid #394962c4; border-radius: 9px; background: #101a2bdc; color: #c2cede; font-size: 9px; box-shadow: 0 5px 18px #0003; pointer-events: none; backdrop-filter: blur(12px); }
 .map-legend > span { display: flex; align-items: center; gap: 6px; }
 .legend-swatch { display: inline-block; width: 9px; height: 9px; border: 1px solid #ffffff50; border-radius: 3px; }
-.visited-swatch { background: #8b5cf6; }
+.visited-swatch { background: #2f80ed; }
 .selected-swatch { background: #22d3ee; }
 .map-message { position: absolute; top: 50%; left: 50%; padding: 12px 17px; transform: translate(-50%, -50%); border: 1px solid #33435b; border-radius: 11px; background: #101b2cE8; color: #c7d2e3; font-size: 12px; box-shadow: 0 12px 30px #0005; }
 .country-detail { position: absolute; right: 24px; bottom: 25px; left: 24px; display: flex; align-items: center; gap: 13px; max-width: 620px; margin: auto; padding: 15px 17px; border: 1px solid #43536b; border-radius: 15px; background: #101b2ced; box-shadow: 0 14px 38px #0006; backdrop-filter: blur(16px); }
 .detail-close { position: absolute; top: 8px; right: 9px; width: 25px; height: 25px; border: 0; border-radius: 7px; background: transparent; color: #93a1b6; cursor: pointer; font-size: 20px; }
 .detail-close:hover { background: #25344b; color: white; }
 .detail-flag { display: grid; width: 43px; height: 43px; flex: 0 0 43px; place-items: center; border: 1px solid #334763; border-radius: 12px; background: #1a2a42; font-size: 25px; }
+.detail-flag img { display: block; width: 34px; height: 25px; border-radius: 3px; object-fit: cover; box-shadow: 0 2px 5px #0006; }
 .detail-copy { flex: 1; min-width: 0; padding-right: 15px; }
 .detail-copy h2 { margin: 0; overflow: hidden; color: #f2f6ff; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .detail-copy p { margin: 5px 0 0; color: #8e9cb1; font-size: 10px; }

@@ -71,13 +71,13 @@ function attachCountryLayers(
         'fill-color': [
           'case',
           ['boolean', ['feature-state', 'selected'], false], '#22d3ee',
-          ['boolean', ['feature-state', 'visited'], false], '#8b5cf6',
+          ['boolean', ['feature-state', 'visited'], false], '#2f80ed',
           '#6f88a8',
         ],
         'fill-opacity': [
           'case',
           ['boolean', ['feature-state', 'selected'], false], 0.78,
-          ['boolean', ['feature-state', 'visited'], false], 0.66,
+          ['boolean', ['feature-state', 'visited'], false], 0.72,
           0.17,
         ],
       },
@@ -93,14 +93,14 @@ function attachCountryLayers(
         'line-color': [
           'case',
           ['boolean', ['feature-state', 'selected'], false], '#cffafe',
-          ['boolean', ['feature-state', 'visited'], false], '#c4b5fd',
+          ['boolean', ['feature-state', 'visited'], false], '#80c2ff',
           '#92a5bd',
         ],
         'line-opacity': 0.8,
         'line-width': [
           'case',
           ['boolean', ['feature-state', 'selected'], false], 1.7,
-          ['boolean', ['feature-state', 'visited'], false], 1.05,
+          ['boolean', ['feature-state', 'visited'], false], 1.45,
           0.5,
         ],
       },
@@ -117,9 +117,9 @@ function attachCountryLayers(
   }
 }
 
-function flagEmoji(alpha2: string) {
-  if (!/^[A-Z]{2}$/.test(alpha2)) return '🌐'
-  return String.fromCodePoint(...[...alpha2].map(letter => 127397 + letter.charCodeAt(0)))
+function CountryFlag({ alpha2, className }: { alpha2: string; className: string }) {
+  if (!/^[A-Z]{2}$/.test(alpha2)) return <span className={className} aria-hidden="true">🌐</span>
+  return <span className={className} aria-hidden="true"><img src={`/flags/${alpha2.toLowerCase()}.svg`} alt="" loading="lazy" /></span>
 }
 
 function countryCode(properties: Record<string, unknown>) {
@@ -478,7 +478,7 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
                 onClick={() => setSelectedCountry(country.code)}
                 aria-pressed={isSelected}
               >
-                <span className="country-flag" aria-hidden="true">{flagEmoji(country.alpha2)}</span>
+                <CountryFlag className="country-flag" alpha2={country.alpha2} />
                 <span className="country-name">{country.name}<small>{country.code}</small></span>
                 <span className={`visit-indicator${isVisited ? ' checked' : ''}`} aria-label={isVisited ? '방문 완료' : '미방문'}>
                   {isVisited ? '✓' : ''}
@@ -556,7 +556,7 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
         {selected && (
           <article className="country-detail">
             <button type="button" className="detail-close" onClick={() => setSelectedCountry(null)} aria-label="선택 해제">×</button>
-            <span className="detail-flag" aria-hidden="true">{flagEmoji(selected.alpha2)}</span>
+            <CountryFlag className="detail-flag" alpha2={selected.alpha2} />
             <div className="detail-copy">
               <h2>{selected.name}</h2>
               <p>{selected.code} · {visitedCountries.includes(selected.code) ? '방문한 국가' : '아직 방문하지 않은 국가'}</p>
