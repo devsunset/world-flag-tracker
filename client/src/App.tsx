@@ -51,9 +51,9 @@ const TEXT = {
     guestFooter:'게스트 모드 · 기록하려면 로그인하세요', readyFooter:'방문 기록이 준비됐어요', loadingFooter:'방문 기록을 불러오는 중', errorFooter:'방문 기록을 불러오지 못했어요', retry:'다시 연결',
     surface:'지도 표면', surfaceAria:'지도 표면 방식', style:'지도 스타일', styleAria:'지도 스타일', mapLoading:'지도를 불러오는 중…', mapError:'지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.', deselect:'선택 해제', visitedCountry:'방문한 국가', notVisitedCountry:'아직 방문하지 않은 국가', loginToRecord:'로그인 후 기록', cancelVisit:'방문 기록 취소', recordVisit:'방문 기록하기',
     explorers:'WORLD EXPLORERS', rankingTitle:'세계를 가장 많이 여행한 사람', rankingSubtitle:'기록된 방문 국가 수로 보는 여행자 순위', participants:'참여 여행자', firstTraveler:'첫 여행자 기록을 기다리고 있어요', rankingPrompt:'내 지도에 방문한 나라를 기록하면 랭킹에 참여할 수 있어요.', recordOnMap:'내 지도에서 기록하기', me:'나', rankingNote:'계정에 저장된 방문 기록을 기준으로 순위를 집계합니다.', openTravelerMap:'여행자 지도 보기', sortRankings:'정렬 기준', sortMostCountries:'방문 국가 많은 순', sortFewestCountries:'방문 국가 적은 순', sortName:'이름순', previousPage:'이전', nextPage:'다음', pageOf:'{current} / {total} 페이지', pageSize:'페이지당', travelerMapLoading:'여행자 지도를 불러오는 중…', travelerMapError:'여행자 지도를 불러오지 못했어요.',
-    authLoading:'지도와 기록을 준비하는 중…', serverUnavailable:'로그인 서버에 연결할 수 없습니다.', nickname:'여행자 별칭', profileSaveError:'별칭을 저장하지 못했습니다.', visitLoadError:'방문 기록을 불러오지 못했어요. 다시 시도해 주세요.', visitSaveError:'방문 기록을 저장하지 못했어요.',
+    authLoading:'지도와 기록을 준비하는 중…', serverUnavailable:'로그인 서버에 연결할 수 없습니다.', nickname:'여행자 별칭', profileSaveError:'별칭을 저장하지 못했습니다.', profileNameRequired:'별칭을 입력해 주세요.', visitLoadError:'방문 기록을 불러오지 못했어요. 다시 시도해 주세요.', visitSaveError:'방문 기록을 저장하지 못했어요.',
     authClose:'로그인 창 닫기', loginTitle:'로그인하고 여행을 기록해요', signupTitle:'여행 기록을 시작해요', loginIntro:'로그인해 여행 기록을 이어서 확인하세요.', signupIntro:'가입해 방문 기록과 랭킹을 시작하세요.', accountMenu:'계정 메뉴', travelerNickname:'여행자 별칭', leaderboardName:'랭킹에 표시할 이름', username:'아이디', usernamePlaceholder:'영문, 숫자, 밑줄 3~20자', password:'비밀번호', passwordPlaceholder:'비밀번호를 입력해 주세요', passwordRulePlaceholder:'대문자·숫자·특수문자 포함', passwordRules:'비밀번호 조건', passwordAgain:'비밀번호 확인', passwordAgainPlaceholder:'비밀번호를 다시 입력해 주세요', processing:'처리 중…', createAccount:'계정 만들기', passwordCriteria:'비밀번호 조건을 모두 충족해 주세요.', passwordMismatch:'비밀번호가 서로 다릅니다.', requestFailed:'요청을 처리하지 못했습니다.', loginUnavailable:'로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.',
-    mapLabel:'세계 지도', rankingLabel:'여행자 랭킹', language:'언어', themeLabel:'화면 색상', themeDark:'다크', themeLight:'밝은색', themeOcean:'바다색', themeForest:'숲색', doubleClickHelp:'지도 더블클릭 또는 위치 선택 후 한 번 눌러주세요', tapPickHelp:'위치 선택을 누른 뒤 지도에서 한 번 탭하세요',
+    mapLabel:'세계 지도', rankingLabel:'여행자 랭킹', language:'언어', themeLabel:'화면 색상', themeDark:'다크', themeLight:'밝은색', themeOcean:'바다색', themeForest:'숲색', doubleClickHelp:'지도 더블클릭으로 방문 위치를 선택하세요', longPressHelp:'지도를 꾹 누르면 방문 위치를 선택할 수 있어요',
     addPlace:'방문 위치 추가', pickPlace:'지도에서 위치를 선택하세요', pickPlaceHint:'방문한 도시나 장소를 찍어 주세요.', placeName:'도시·지역명', savePlace:'위치 저장', cancel:'취소', placeSaveError:'위치를 저장하지 못했어요.', noPlaces:'저장된 방문 위치가 없습니다.', removePlace:'위치 삭제', confirmRemovePlace:'“{name}” 위치를 삭제할까요? 해당 국가의 마지막 위치라면 방문 국가 기록도 함께 삭제됩니다.', confirmRemoveAction:'삭제하기', deletingPlace:'삭제 중…', coordinate:'좌표', placeLookupLoading:'도시·지역명을 확인하는 중…', placeLookupError:'이 위치의 이름을 확인하지 못했어요.', retryLookup:'다시 찾기', detectedFromMap:'지도에서 자동으로 찾음',
   },
   en: {
@@ -62,9 +62,9 @@ const TEXT = {
     guestFooter:'Guest mode · Log in to save your travels', readyFooter:'Your travel records are ready', loadingFooter:'Loading travel records', errorFooter:'Could not load travel records', retry:'Retry',
     surface:'Projection', surfaceAria:'Map projection', style:'Map style', styleAria:'Map style', mapLoading:'Loading map…', mapError:'Could not load the map. Check your connection.', deselect:'Clear selection', visitedCountry:'Visited', notVisitedCountry:'Not visited yet', loginToRecord:'Log in to save', cancelVisit:'Remove visit', recordVisit:'Mark as visited',
     explorers:'WORLD EXPLORERS', rankingTitle:'Most traveled explorers', rankingSubtitle:'Ranked by the number of countries recorded', participants:'Travelers', firstTraveler:'Waiting for the first traveler', rankingPrompt:'Mark countries on your map to join the ranking.', recordOnMap:'Add visits on my map', me:'Me', rankingNote:'Rankings are based on visits saved to each account.', openTravelerMap:'View traveler map', sortRankings:'Sort by', sortMostCountries:'Most countries', sortFewestCountries:'Fewest countries', sortName:'Name', previousPage:'Previous', nextPage:'Next', pageOf:'Page {current} of {total}', pageSize:'Per page', travelerMapLoading:'Loading traveler map…', travelerMapError:'Could not load the traveler map.',
-    authLoading:'Preparing your map and records…', serverUnavailable:'Could not connect to the login server.', nickname:'Display name', profileSaveError:'Could not save your display name.', visitLoadError:'Could not load your travel records. Please try again.', visitSaveError:'Could not save your travel records.',
+    authLoading:'Preparing your map and records…', serverUnavailable:'Could not connect to the login server.', nickname:'Display name', profileSaveError:'Could not save your display name.', profileNameRequired:'Enter a display name.', visitLoadError:'Could not load your travel records. Please try again.', visitSaveError:'Could not save your travel records.',
     authClose:'Close login dialog', loginTitle:'Log in to track your travels', signupTitle:'Start tracking your travels', loginIntro:'Log in to continue viewing your travel records.', signupIntro:'Create an account to save visits and join the ranking.', accountMenu:'Account menu', travelerNickname:'Display name', leaderboardName:'Name shown in rankings', username:'Username', usernamePlaceholder:'3–20 letters, numbers, or underscores', password:'Password', passwordPlaceholder:'Enter your password', passwordRulePlaceholder:'Uppercase, number, and symbol required', passwordRules:'Password requirements', passwordAgain:'Confirm password', passwordAgainPlaceholder:'Enter your password again', processing:'Processing…', createAccount:'Create account', passwordCriteria:'Please meet all password requirements.', passwordMismatch:'Passwords do not match.', requestFailed:'The request could not be completed.', loginUnavailable:'Could not log in. Please try again shortly.',
-    mapLabel:'World map', rankingLabel:'Traveler ranking', language:'Language', themeLabel:'Theme', themeDark:'Dark', themeLight:'Light', themeOcean:'Ocean', themeForest:'Forest', doubleClickHelp:'Double-click the map or choose a point mode', tapPickHelp:'Choose location mode, then tap the map once',
+    mapLabel:'World map', rankingLabel:'Traveler ranking', language:'Language', themeLabel:'Theme', themeDark:'Dark', themeLight:'Light', themeOcean:'Ocean', themeForest:'Forest', doubleClickHelp:'Double-click the map to choose a visited place', longPressHelp:'Press and hold the map to choose a visited place',
     addPlace:'Add visited place', pickPlace:'Choose a location on the map', pickPlaceHint:'Click the city or place you visited.', placeName:'City or region', savePlace:'Save location', cancel:'Cancel', placeSaveError:'Could not save the location.', noPlaces:'No saved locations for this country.', removePlace:'Remove location', confirmRemovePlace:'Delete “{name}”? If it is the country’s last saved place, the country visit will also be removed.', confirmRemoveAction:'Delete place', deletingPlace:'Deleting…', coordinate:'Coordinates', placeLookupLoading:'Finding the city or region…', placeLookupError:'Could not identify this location.', retryLookup:'Try again', detectedFromMap:'Detected from map',
   },
 } as const
@@ -283,6 +283,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   const [profileName, setProfileName] = useState(account?.displayName ?? '')
   const [nameDraft, setNameDraft] = useState(account?.displayName ?? '')
   const [editingName, setEditingName] = useState(false)
+  const [profileNameError, setProfileNameError] = useState('')
   const [savingName, setSavingName] = useState(false)
   const [activeView, setActiveView] = useState<'map' | 'ranking'>('map')
   const [leaderboard, setLeaderboard] = useState<RankedTraveler[]>([])
@@ -408,7 +409,11 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
 
   const saveProfileName = async () => {
     const displayName = nameDraft.trim()
-    if (!displayName || displayName.length > 20) return
+    if (!displayName || displayName.length > 20) {
+      setProfileNameError(t.profileNameRequired)
+      return
+    }
+    setProfileNameError('')
     setSavingName(true)
     try {
       const response = await fetch('/api/profile', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ displayName }) })
@@ -417,7 +422,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
       setProfileName(data.displayName ?? displayName)
       setEditingName(false)
     } catch (error) {
-      setLeaderboardError(error instanceof Error ? error.message : t.profileSaveError)
+      setProfileNameError(error instanceof Error ? error.message : t.profileSaveError)
     } finally { setSavingName(false) }
   }
 
@@ -489,6 +494,50 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         if (!countryCollection.current) setCountryStatus('error')
       }
     })
+    const selectMapLocation = (point: { x: number; y: number }, longitude: number, latitude: number) => {
+      if (viewOnlyRef.current) return
+      const feature = mapInstance.queryRenderedFeatures([point.x, point.y], { layers: [COUNTRY_FILL_ID] })[0]
+      const code = feature?.properties?.trackerCode
+      if (typeof code !== 'string') {
+        setRecordError(languageRef.current === 'ko' ? '국가 안의 위치를 선택해 주세요.' : 'Choose a location within a country.')
+        return
+      }
+      setPlacePickMode(false)
+      placePickModeRef.current = false
+      setSelectedCountry(code)
+      setPendingPlace({ countryCode: code, longitude, latitude })
+      setRecordError('')
+      void lookupPlaceName(latitude, longitude)
+    }
+
+    let longPressTimer: number | null = null
+    let longPressOrigin: { x: number; y: number } | null = null
+    const cancelLongPress = () => {
+      if (longPressTimer !== null) window.clearTimeout(longPressTimer)
+      longPressTimer = null
+      longPressOrigin = null
+    }
+    mapInstance.on('touchstart', event => {
+      cancelLongPress()
+      if (event.originalEvent.touches.length !== 1 || viewOnlyRef.current) return
+      const point = { x: event.point.x, y: event.point.y }
+      const longitude = event.lngLat.lng
+      const latitude = event.lngLat.lat
+      longPressOrigin = point
+      longPressTimer = window.setTimeout(() => {
+        longPressTimer = null
+        longPressOrigin = null
+        selectMapLocation(point, longitude, latitude)
+      }, 600)
+    })
+    mapInstance.on('touchmove', event => {
+      if (!longPressOrigin) return
+      const distance = Math.hypot(event.point.x - longPressOrigin.x, event.point.y - longPressOrigin.y)
+      if (distance > 12 || event.originalEvent.touches.length !== 1) cancelLongPress()
+    })
+    mapInstance.on('touchend', cancelLongPress)
+    mapInstance.on('touchcancel', cancelLongPress)
+
     mapInstance.on('click', event => {
       const feature = mapInstance.queryRenderedFeatures(event.point, { layers: [COUNTRY_FILL_ID] })[0]
       const code = feature?.properties?.trackerCode
@@ -514,21 +563,13 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
       placePickModeRef.current = false
       setPendingPlace(null)
       placeLookupRequest.current += 1
-      const feature = mapInstance.queryRenderedFeatures(event.point, { layers: [COUNTRY_FILL_ID] })[0]
-      const code = feature?.properties?.trackerCode
-      if (typeof code !== 'string') {
-        setRecordError(languageRef.current === 'ko' ? '국가 안의 위치를 더블클릭해 주세요.' : 'Double-click a location within a country.')
-        return
-      }
-      setSelectedCountry(code)
-      setPendingPlace({ countryCode: code, longitude: event.lngLat.lng, latitude: event.lngLat.lat })
-      setRecordError('')
-      void lookupPlaceName(event.lngLat.lat, event.lngLat.lng)
+      selectMapLocation(event.point, event.lngLat.lng, event.lngLat.lat)
     })
     mapInstance.on('mouseenter', COUNTRY_FILL_ID, () => { mapInstance.getCanvas().style.cursor = 'pointer' })
     mapInstance.on('mouseleave', COUNTRY_FILL_ID, () => { mapInstance.getCanvas().style.cursor = '' })
 
     return () => {
+      cancelLongPress()
       controller.abort()
       mapInstance.remove()
       map.current = null
@@ -848,15 +889,10 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
               <button type="button" onClick={() => onLogin('login')}>{t.login}</button>
               <button type="button" onClick={() => onLogin('register')}>{t.signup}</button>
             </>
-          ) : editingName ? (
-            <>
-              <input aria-label={t.nickname} maxLength={20} value={nameDraft} onChange={event => setNameDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') void saveProfileName() }} />
-              <button type="button" onClick={() => void saveProfileName()} disabled={savingName}>{savingName ? t.saving : t.save}</button>
-            </>
           ) : (
             <>
               <span className="profile-name">{profileName || t.profileLoading} <small>({account.username})</small></span>
-              <button type="button" onClick={() => { setNameDraft(profileName); setEditingName(true) }}>{t.saveName}</button>
+              <button type="button" onClick={() => { setNameDraft(profileName); setProfileNameError(''); setEditingName(true) }}>{t.saveName}</button>
             </>
           )}
           <label className="language-switch" aria-label={t.language}><span>{t.language}</span><select value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="ko">한국어</option><option value="en">English</option></select></label>
@@ -945,7 +981,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         {viewingTraveler && <div className="traveler-map-banner"><span>{viewingTraveler.displayName}<small>({viewingTraveler.username})</small></span><button type="button" onClick={() => setActiveView('ranking')}>{t.returnToRanking}</button><button type="button" onClick={returnToMyMap}>{t.returnToMyMap}</button></div>}
         {travelerMapLoading && <div className="traveler-map-status" role="status">{t.travelerMapLoading}</div>}
         {travelerMapError && <div className="traveler-map-status error-message" role="alert">{travelerMapError}</div>}
-        {!viewingTraveler && !travelerMapLoading && !placePickMode && <button type="button" className="map-action-hint" onClick={() => { setPendingPlace(null); setSelectedCountry(null); setPlacePickMode(true); placePickModeRef.current = true; setRecordError('') }}><span className="map-action-desktop">{t.doubleClickHelp}</span><span className="map-action-mobile">{t.tapPickHelp}</span></button>}
+        {!viewingTraveler && !travelerMapLoading && !placePickMode && <div className="map-action-hint"><span className="map-action-desktop">{t.doubleClickHelp}</span><span className="map-action-mobile">{t.longPressHelp}</span></div>}
         <div className="map-control-panel" aria-label={language === 'ko' ? '지도 표시 설정' : 'Map display settings'}>
           <div className="map-control-group projection-control-group">
             <div className="control-title">
@@ -1082,6 +1118,21 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
           <div className="confirm-dialog-actions">
             <button type="button" className="confirm-cancel-button" disabled={deletingPlace} onClick={() => setPlacePendingDelete(null)}>{t.cancel}</button>
             <button type="button" className="confirm-delete-button" disabled={deletingPlace} onClick={() => void deletePlace(placePendingDelete.id)}>{deletingPlace ? t.deletingPlace : t.confirmRemoveAction}</button>
+          </div>
+        </section>
+      </div>}
+      {editingName && account && <div className="profile-edit-overlay" onMouseDown={event => { if (event.target === event.currentTarget && !savingName) setEditingName(false) }}>
+        <section className="profile-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">
+          <button type="button" className="profile-edit-close" onClick={() => setEditingName(false)} disabled={savingName} aria-label={t.cancel}>×</button>
+          <span className="profile-edit-icon" aria-hidden="true">✎</span>
+          <h2 id="profile-edit-title">{t.saveName}</h2>
+          <p>{t.leaderboardName}</p>
+          <label htmlFor="profile-display-name">{t.nickname}</label>
+          <input id="profile-display-name" autoFocus maxLength={20} value={nameDraft} onChange={event => { setNameDraft(event.target.value); setProfileNameError('') }} onKeyDown={event => { if (event.key === 'Enter') void saveProfileName(); if (event.key === 'Escape' && !savingName) setEditingName(false) }} />
+          <div className="profile-edit-meta"><span role="alert">{profileNameError}</span><small>{nameDraft.length}/20</small></div>
+          <div className="profile-edit-actions">
+            <button type="button" className="profile-edit-cancel" onClick={() => setEditingName(false)} disabled={savingName}>{t.cancel}</button>
+            <button type="button" className="profile-edit-save" onClick={() => void saveProfileName()} disabled={savingName}>{savingName ? t.saving : t.save}</button>
           </div>
         </section>
       </div>}
