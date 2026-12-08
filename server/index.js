@@ -68,6 +68,7 @@ async function startServer() {
   const sessions = database.collection('sessions');
   const visits = database.collection('visits');
   const places = database.collection('places');
+  const reverseGeocodeCache = new Map();
   const legacyClaims = database.collection('migrationClaims');
   await accounts.createIndex({ username: 1 }, { unique: true });
   await sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
@@ -208,6 +209,39 @@ async function startServer() {
       const records = await places.find({ userId: req.account._id }).sort({ createdAt: 1 }).toArray();
       res.json({ places: records.map(({ _id, userId, ...place }) => ({ id: _id, ...place })) });
     } catch (error) { reportDatabaseError(res, error); }
+  });
+
+  app.get('/api/geocode/reverse', requireUser, async (req, res) => {
+    const longitude = Number(req.query.longitude);
+    const latitude = Number(req.query.latitude);
+    const language = req.query.language === 'ko' ? 'ko' : 'en';
+    if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180 || !Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
+      return res.status(400).json({ error: '지도 좌표를 확인해 주세요.' });
+    }
+    const cacheKey = `${language}:${longitude.toFixed(4)}:${latitude.toFixed(4)}`;
+    const cached = reverseGeocodeCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) return res.json({ name: cached.name });
+
+    try {
+      const geocodeUrl = new URL('https://photon.komoot.io/reverse');
+      geocodeUrl.searchParams.set('lon', String(longitude));
+      geocodeUrl.searchParams.set('lat', String(latitude));
+      geocodeUrl.searchParams.set('lang', language === 'ko' ? 'default' : 'en');
+      const response = await fetch(geocodeUrl, {
+        headers: { 'User-Agent': 'WorldFlagTracker/1.0 (reverse location lookup)' },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) throw new Error(`Geocoder returned ${response.status}`);
+      const result = await response.json();
+      const properties = result.features?.[0]?.properties;
+      const name = properties?.city || properties?.locality || properties?.town || properties?.village || properties?.municipality || properties?.suburb || properties?.district || properties?.county || properties?.state || properties?.name;
+      if (typeof name !== 'string' || !name.trim()) return res.status(404).json({ error: '해당 위치의 도시나 지역을 찾을 수 없습니다.' });
+      reverseGeocodeCache.set(cacheKey, { name: name.trim(), expiresAt: Date.now() + 24 * 60 * 60 * 1000 });
+      res.json({ name: name.trim() });
+    } catch (error) {
+      console.error('Reverse geocoding failed:', error instanceof Error ? error.message : 'unknown error');
+      res.status(502).json({ error: '도시·지역 정보를 불러오지 못했습니다.' });
+    }
   });
 
   app.post('/api/places', requireUser, async (req, res) => {
