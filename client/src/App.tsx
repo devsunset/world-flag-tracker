@@ -54,7 +54,7 @@ const TEXT = {
     authLoading:'지도와 기록을 준비하는 중…', serverUnavailable:'로그인 서버에 연결할 수 없습니다.', nickname:'여행자 별칭', profileSaveError:'별칭을 저장하지 못했습니다.', visitLoadError:'방문 기록을 불러오지 못했어요. 다시 시도해 주세요.', visitSaveError:'방문 기록을 저장하지 못했어요.',
     authClose:'로그인 창 닫기', loginTitle:'로그인하고 여행을 기록해요', signupTitle:'여행 기록을 시작해요', loginIntro:'로그인해 여행 기록을 이어서 확인하세요.', signupIntro:'가입해 방문 기록과 랭킹을 시작하세요.', accountMenu:'계정 메뉴', travelerNickname:'여행자 별칭', leaderboardName:'랭킹에 표시할 이름', username:'아이디', usernamePlaceholder:'영문, 숫자, 밑줄 3~20자', password:'비밀번호', passwordPlaceholder:'비밀번호를 입력해 주세요', passwordRulePlaceholder:'대문자·숫자·특수문자 포함', passwordRules:'비밀번호 조건', passwordAgain:'비밀번호 확인', passwordAgainPlaceholder:'비밀번호를 다시 입력해 주세요', processing:'처리 중…', createAccount:'계정 만들기', passwordCriteria:'비밀번호 조건을 모두 충족해 주세요.', passwordMismatch:'비밀번호가 서로 다릅니다.', requestFailed:'요청을 처리하지 못했습니다.', loginUnavailable:'로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.',
     mapLabel:'세계 지도', rankingLabel:'여행자 랭킹', language:'언어', themeLabel:'화면 색상', themeDark:'다크', themeLight:'밝은색', themeOcean:'바다색', themeForest:'숲색', doubleClickHelp:'지도 더블클릭 후 위치를 확인하고 저장하세요',
-    addPlace:'방문 위치 추가', pickPlace:'지도에서 위치를 선택하세요', pickPlaceHint:'방문한 도시나 장소를 찍어 주세요.', placeName:'도시·지역명', savePlace:'위치 저장', cancel:'취소', placeSaveError:'위치를 저장하지 못했어요.', noPlaces:'저장된 방문 위치가 없습니다.', removePlace:'위치 삭제', confirmRemovePlace:'{name} 방문 위치를 삭제할까요?', coordinate:'좌표', placeLookupLoading:'도시·지역명을 확인하는 중…', placeLookupError:'이 위치의 이름을 확인하지 못했어요.', retryLookup:'다시 찾기', detectedFromMap:'지도에서 자동으로 찾음',
+    addPlace:'방문 위치 추가', pickPlace:'지도에서 위치를 선택하세요', pickPlaceHint:'방문한 도시나 장소를 찍어 주세요.', placeName:'도시·지역명', savePlace:'위치 저장', cancel:'취소', placeSaveError:'위치를 저장하지 못했어요.', noPlaces:'저장된 방문 위치가 없습니다.', removePlace:'위치 삭제', confirmRemovePlace:'“{name}” 위치를 삭제할까요? 해당 국가의 마지막 위치라면 방문 국가 기록도 함께 삭제됩니다.', confirmRemoveAction:'삭제하기', deletingPlace:'삭제 중…', coordinate:'좌표', placeLookupLoading:'도시·지역명을 확인하는 중…', placeLookupError:'이 위치의 이름을 확인하지 못했어요.', retryLookup:'다시 찾기', detectedFromMap:'지도에서 자동으로 찾음',
   },
   en: {
     tagline:'Mark the countries you have visited', map:'My Map', ranking:'Traveler Ranking', guest:'Browsing as a guest', login:'Log in', signup:'Sign up', save:'Save', saving:'Saving…', saveName:'Edit name', logout:'Log out', profileLoading:'Loading profile',
@@ -65,7 +65,7 @@ const TEXT = {
     authLoading:'Preparing your map and records…', serverUnavailable:'Could not connect to the login server.', nickname:'Display name', profileSaveError:'Could not save your display name.', visitLoadError:'Could not load your travel records. Please try again.', visitSaveError:'Could not save your travel records.',
     authClose:'Close login dialog', loginTitle:'Log in to track your travels', signupTitle:'Start tracking your travels', loginIntro:'Log in to continue viewing your travel records.', signupIntro:'Create an account to save visits and join the ranking.', accountMenu:'Account menu', travelerNickname:'Display name', leaderboardName:'Name shown in rankings', username:'Username', usernamePlaceholder:'3–20 letters, numbers, or underscores', password:'Password', passwordPlaceholder:'Enter your password', passwordRulePlaceholder:'Uppercase, number, and symbol required', passwordRules:'Password requirements', passwordAgain:'Confirm password', passwordAgainPlaceholder:'Enter your password again', processing:'Processing…', createAccount:'Create account', passwordCriteria:'Please meet all password requirements.', passwordMismatch:'Passwords do not match.', requestFailed:'The request could not be completed.', loginUnavailable:'Could not log in. Please try again shortly.',
     mapLabel:'World map', rankingLabel:'Traveler ranking', language:'Language', themeLabel:'Theme', themeDark:'Dark', themeLight:'Light', themeOcean:'Ocean', themeForest:'Forest', doubleClickHelp:'Double-click the map, review the place, and confirm',
-    addPlace:'Add visited place', pickPlace:'Choose a location on the map', pickPlaceHint:'Click the city or place you visited.', placeName:'City or region', savePlace:'Save location', cancel:'Cancel', placeSaveError:'Could not save the location.', noPlaces:'No saved locations for this country.', removePlace:'Remove location', confirmRemovePlace:'Delete the saved place "{name}"?', coordinate:'Coordinates', placeLookupLoading:'Finding the city or region…', placeLookupError:'Could not identify this location.', retryLookup:'Try again', detectedFromMap:'Detected from map',
+    addPlace:'Add visited place', pickPlace:'Choose a location on the map', pickPlaceHint:'Click the city or place you visited.', placeName:'City or region', savePlace:'Save location', cancel:'Cancel', placeSaveError:'Could not save the location.', noPlaces:'No saved locations for this country.', removePlace:'Remove location', confirmRemovePlace:'Delete “{name}”? If it is the country’s last saved place, the country visit will also be removed.', confirmRemoveAction:'Delete place', deletingPlace:'Deleting…', coordinate:'Coordinates', placeLookupLoading:'Finding the city or region…', placeLookupError:'Could not identify this location.', retryLookup:'Try again', detectedFromMap:'Detected from map',
   },
 } as const
 
@@ -259,6 +259,8 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   const [placeLookupStatus, setPlaceLookupStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [savingPlace, setSavingPlace] = useState(false)
   const [activePlaceId, setActivePlaceId] = useState<string | null>(null)
+  const [placePendingDelete, setPlacePendingDelete] = useState<SavedPlace | null>(null)
+  const [deletingPlace, setDeletingPlace] = useState(false)
   const [mapStyleId, setMapStyleId] = useState<MapStyleId>('liberty')
   const [projection, setProjection] = useState<ProjectionType>('globe')
   const [search, setSearch] = useState('')
@@ -678,17 +680,18 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   }
 
   const deletePlace = async (placeId: string) => {
-    const placeToDelete = savedPlaces.find(place => place.id === placeId)
-    const confirmMessage = t.confirmRemovePlace.replace('{name}', placeToDelete?.name ?? t.removePlace)
-    if (!window.confirm(confirmMessage)) return
+    if (deletingPlace) return
+    setDeletingPlace(true)
     try {
       const response = await fetch(`/api/places/${encodeURIComponent(placeId)}`, { method: 'DELETE' })
       const data = await response.json() as { places?: SavedPlace[]; visited?: string[]; error?: string }
       if (!response.ok || !Array.isArray(data.places)) throw new Error(localizedApiError(data.error, language) || t.placeSaveError)
       const deletedPlace = savedPlaces.find(place => place.id === placeId)
+      const removesLastCountryPlace = Boolean(deletedPlace && !data.places.some(place => place.countryCode === deletedPlace.countryCode))
       setSavedPlaces(data.places)
+      if (removesLastCountryPlace && deletedPlace && selectedCountry === deletedPlace.countryCode) setSelectedCountry(null)
       let updatedVisited = Array.isArray(data.visited) ? data.visited : null
-      if (deletedPlace && !data.places.some(place => place.countryCode === deletedPlace.countryCode)) {
+      if (removesLastCountryPlace && deletedPlace) {
         const visitResponse = await fetch(`/api/visits/${encodeURIComponent(deletedPlace.countryCode)}`, { method: 'DELETE' })
         const visitData = await visitResponse.json() as { visited?: unknown; error?: string }
         if (!visitResponse.ok || !Array.isArray(visitData.visited)) throw new Error(localizedApiError(visitData.error, language) || t.placeSaveError)
@@ -701,8 +704,14 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
       }
       if (updatedVisited) setVisitedCountries(updatedVisited)
       if (activePlaceId === placeId) setActivePlaceId(null)
+      if (removesLastCountryPlace) {
+        setPlacePendingDelete(null)
+      }
+      if (placePendingDelete?.id === placeId) setPlacePendingDelete(null)
     } catch (error) {
       setRecordError(error instanceof Error ? error.message : t.placeSaveError)
+    } finally {
+      setDeletingPlace(false)
     }
   }
 
@@ -807,7 +816,10 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
                 key={country.code}
                 className={`country-row${isVisited ? ' is-visited' : ''}${isSelected ? ' is-selected' : ''}`}
               >
-                <button type="button" className="country-select" onClick={() => setSelectedCountry(country.code)} aria-pressed={isSelected}>
+                <button type="button" className="country-select" onClick={() => {
+                  setSelectedCountry(country.code)
+                  if (countryCollection.current && map.current) focusMapOnCountry(map.current, countryCollection.current, country.alpha2, 3.5)
+                }} aria-pressed={isSelected}>
                   <CountryFlag className="country-flag" alpha2={country.alpha2} />
                   <span className="country-name">{countryDisplayName(country.alpha2, country.name, language)}<small>{country.code}</small></span>
                 </button>
@@ -920,7 +932,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
               <strong>{language === 'ko' ? '기록한 위치' : 'Saved places'}</strong>
               {savedPlaces.filter(place => place.countryCode === selected.code).map(place => <div className={`country-place-row${activePlaceId === place.id ? ' active' : ''}`} key={place.id}>
                 <button type="button" className="country-place-name" onClick={() => { setActivePlaceId(place.id); map.current?.easeTo({ center: [place.longitude, place.latitude], zoom: Math.max(5, map.current.getZoom()), duration: 650 }) }}>{place.name}<small>{place.latitude.toFixed(3)}, {place.longitude.toFixed(3)}</small></button>
-                <button type="button" className="country-place-delete" aria-label={`${t.removePlace}: ${place.name}`} onClick={() => void deletePlace(place.id)}>×</button>
+                <button type="button" className="country-place-delete" aria-label={`${t.removePlace}: ${place.name}`} onClick={() => setPlacePendingDelete(place)}>×</button>
               </div>)}
             </div>}
           </article>
@@ -946,6 +958,19 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         )}
         <p className="ranking-note">{t.rankingNote}</p>
       </section>}
+      {placePendingDelete && <div className="confirm-overlay">
+        <section className="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="place-delete-title" aria-describedby="place-delete-message">
+          <span className="confirm-dialog-icon" aria-hidden="true">!</span>
+          <div className="confirm-dialog-copy">
+            <h2 id="place-delete-title">{t.removePlace}</h2>
+            <p id="place-delete-message">{t.confirmRemovePlace.replace('{name}', placePendingDelete.name)}</p>
+          </div>
+          <div className="confirm-dialog-actions">
+            <button type="button" className="confirm-cancel-button" disabled={deletingPlace} onClick={() => setPlacePendingDelete(null)}>{t.cancel}</button>
+            <button type="button" className="confirm-delete-button" disabled={deletingPlace} onClick={() => void deletePlace(placePendingDelete.id)}>{deletingPlace ? t.deletingPlace : t.confirmRemoveAction}</button>
+          </div>
+        </section>
+      </div>}
     </main>
   )
 }
