@@ -681,9 +681,22 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     try {
       const response = await fetch(`/api/places/${encodeURIComponent(placeId)}`, { method: 'DELETE' })
       const data = await response.json() as { places?: SavedPlace[]; visited?: string[]; error?: string }
-      if (!response.ok || !Array.isArray(data.places) || !Array.isArray(data.visited)) throw new Error(localizedApiError(data.error, language) || t.placeSaveError)
+      if (!response.ok || !Array.isArray(data.places)) throw new Error(localizedApiError(data.error, language) || t.placeSaveError)
+      const deletedPlace = savedPlaces.find(place => place.id === placeId)
       setSavedPlaces(data.places)
-      setVisitedCountries(data.visited)
+      let updatedVisited = Array.isArray(data.visited) ? data.visited : null
+      if (deletedPlace && !data.places.some(place => place.countryCode === deletedPlace.countryCode)) {
+        const visitResponse = await fetch(`/api/visits/${encodeURIComponent(deletedPlace.countryCode)}`, { method: 'DELETE' })
+        const visitData = await visitResponse.json() as { visited?: unknown; error?: string }
+        if (!visitResponse.ok || !Array.isArray(visitData.visited)) throw new Error(localizedApiError(visitData.error, language) || t.placeSaveError)
+        updatedVisited = visitData.visited.filter((code): code is string => typeof code === 'string')
+      } else if (!updatedVisited) {
+        const visitsResponse = await fetch('/api/visits')
+        const visitData = await visitsResponse.json() as { visited?: unknown; error?: string }
+        if (!visitsResponse.ok || !Array.isArray(visitData.visited)) throw new Error(localizedApiError(visitData.error, language) || t.placeSaveError)
+        updatedVisited = visitData.visited.filter((code): code is string => typeof code === 'string')
+      }
+      if (updatedVisited) setVisitedCountries(updatedVisited)
       if (activePlaceId === placeId) setActivePlaceId(null)
     } catch (error) {
       setRecordError(error instanceof Error ? error.message : t.placeSaveError)
