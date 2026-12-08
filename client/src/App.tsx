@@ -7,6 +7,7 @@ const COUNTRIES_URL = 'https://raw.githubusercontent.com/datasets/geo-countries/
 const COUNTRY_SOURCE_ID = 'tracker-countries'
 const COUNTRY_FILL_ID = 'tracker-countries-fill'
 const COUNTRY_LINE_ID = 'tracker-countries-line'
+const DOKDO_COORDINATES: [number, number] = [131.8697, 37.2411]
 
 const MAP_STYLES = [
   { id: 'liberty', name: '거리', icon: '⌁', tone: 'liberty', style: 'https://tiles.openfreemap.org/styles/liberty' },
@@ -225,6 +226,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage }: { acc
   const userId = account?.id ?? null
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
+  const dokdoMarker = useRef<maplibregl.Marker | null>(null)
   const visitMarkers = useRef(new Map<string, maplibregl.Marker>())
   const countryCollection = useRef<CountryCollection | null>(null)
   const visitedCodesRef = useRef(new Set<string>())
@@ -453,6 +455,26 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage }: { acc
       visitMarkers.current.set(code, marker)
     }
   }, [countries, visitedCountries, countryStatus, language])
+
+  useEffect(() => {
+    const mapInstance = map.current
+    if (!mapInstance || mapStatus !== 'ready') return
+    dokdoMarker.current?.remove()
+
+    const markerElement = document.createElement('div')
+    markerElement.className = 'dokdo-map-marker'
+    markerElement.setAttribute('role', 'note')
+    markerElement.setAttribute('aria-label', language === 'ko' ? '독도' : 'Dokdo')
+    markerElement.innerHTML = `<span class="dokdo-map-marker-dot" aria-hidden="true"></span><span class="dokdo-map-marker-label">${language === 'ko' ? '독도' : 'Dokdo'}</span>`
+    const marker = new maplibregl.Marker({ element: markerElement, anchor: 'bottom' })
+      .setLngLat(DOKDO_COORDINATES)
+      .addTo(mapInstance)
+    dokdoMarker.current = marker
+    return () => {
+      marker.remove()
+      if (dokdoMarker.current === marker) dokdoMarker.current = null
+    }
+  }, [mapStatus, language])
 
   const toggleVisit = async (code: string) => {
     if (!account) {
