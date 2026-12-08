@@ -127,6 +127,37 @@ function countryCode(properties: Record<string, unknown>) {
   return typeof value === 'string' && /^[A-Z]{3}$/.test(value) ? value : null
 }
 
+function browserCountryCode() {
+  const languageTags = [...(navigator.languages ?? []), navigator.language]
+  for (const languageTag of languageTags) {
+    const parts = languageTag.split(/[-_]/)
+    const region = parts[parts.length - 1]
+    if (region && /^[A-Z]{2}$/i.test(region)) return region.toUpperCase()
+  }
+  return 'KR'
+}
+
+function focusMapOnCountry(mapInstance: maplibregl.Map, collection: CountryCollection, alpha2: string) {
+  const feature = collection.features.find(item => item.properties?.trackerAlpha2 === alpha2)
+  if (!feature) return
+
+  const bounds = new maplibregl.LngLatBounds()
+  const includeCoordinates = (value: unknown) => {
+    if (!Array.isArray(value)) return
+    if (typeof value[0] === 'number' && typeof value[1] === 'number') {
+      bounds.extend([value[0], value[1]])
+      return
+    }
+    value.forEach(includeCoordinates)
+  }
+  if ('coordinates' in feature.geometry) includeCoordinates(feature.geometry.coordinates)
+  else feature.geometry.geometries.forEach(geometry => {
+    if ('coordinates' in geometry) includeCoordinates(geometry.coordinates)
+  })
+  if (bounds.isEmpty()) return
+  mapInstance.easeTo({ center: bounds.getCenter(), zoom: 1.35, duration: 0 })
+}
+
 function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; onLogout: () => void; onLogin: (mode?: 'login' | 'register') => void }) {
   const userId = account?.id ?? null
   const mapContainer = useRef<HTMLDivElement>(null)
@@ -237,7 +268,7 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
     const mapInstance = new maplibregl.Map({
       container: mapContainer.current,
       style: MAP_STYLES[0].style,
-      center: [10, 18],
+      center: [127.5, 36],
       zoom: 1.35,
       minZoom: 1,
       maxZoom: 8,
@@ -283,6 +314,7 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
         countryCollection.current = { type: 'FeatureCollection', features }
         attachCountryLayers(mapInstance, countryCollection.current, visitedCodesRef.current, selectedCountryRef.current)
         setCountries(validCountries)
+        focusMapOnCountry(mapInstance, countryCollection.current, browserCountryCode())
         setCountryStatus('ready')
       } catch (error) {
         if (controller.signal.aborted) return
@@ -466,6 +498,31 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
       {activeView === 'map' ? <section className="map-panel" aria-label="세계 지도">
         <div ref={mapContainer} className="map-canvas" />
         <div className="map-control-panel" aria-label="지도 표시 설정">
+          <div className="map-control-group projection-control-group">
+            <div className="control-title">
+              <span>SURFACE</span>
+              <strong>지도 표면</strong>
+            </div>
+            <div className="projection-choices" role="group" aria-label="지도 표면 방식">
+              {PROJECTIONS.map(option => (
+                <button
+                  type="button"
+                  key={option.id}
+                  className={`projection-choice${projection === option.id ? ' active' : ''}`}
+                  aria-label={`${option.name}: ${option.detail}`}
+                  aria-pressed={projection === option.id}
+                  title={option.detail}
+                  onClick={() => selectProjection(option.id)}
+                >
+                  <span aria-hidden="true">{option.icon}</span>
+                  {option.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="control-separator" />
+
           <div className="map-control-group style-control-group">
             <div className="control-title">
               <span>BASEMAP</span>
@@ -484,31 +541,6 @@ function TrackerApp({ account, onLogout, onLogin }: { account: Account | null; o
                 >
                   <span className="style-choice-icon" aria-hidden="true">{style.icon}</span>
                   <span>{style.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="control-separator" />
-
-          <div className="map-control-group projection-control-group">
-            <div className="control-title">
-              <span>PROJECTION</span>
-              <strong>지구 표현</strong>
-            </div>
-            <div className="projection-choices" role="group" aria-label="지구 표현 방식">
-              {PROJECTIONS.map(option => (
-                <button
-                  type="button"
-                  key={option.id}
-                  className={`projection-choice${projection === option.id ? ' active' : ''}`}
-                  aria-label={`${option.name}: ${option.detail}`}
-                  aria-pressed={projection === option.id}
-                  title={option.detail}
-                  onClick={() => selectProjection(option.id)}
-                >
-                  <span aria-hidden="true">{option.icon}</span>
-                  {option.name}
                 </button>
               ))}
             </div>
