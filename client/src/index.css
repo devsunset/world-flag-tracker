@@ -76,8 +76,11 @@ button { color: inherit; }
 .country-flag img { display: block; width: 22px; height: 16px; border-radius: 2px; object-fit: cover; box-shadow: 0 1px 3px #0006; }
 .country-name { display: flex; flex: 1; align-items: baseline; justify-content: space-between; gap: 8px; color: #c7d2e3; font-size: 12px; font-weight: 600; }
 .country-name small { color: #687991; font-size: 9px; font-weight: 600; letter-spacing: .5px; }
-.visit-indicator { display: grid; width: 18px; height: 18px; flex: 0 0 18px; place-items: center; border: 1px solid #43516a; border-radius: 6px; color: #fff; font-size: 11px; }
+.country-select { display: flex; flex: 1; min-width: 0; align-items: center; gap: 11px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; }
+.country-select:focus-visible, .visit-indicator:focus-visible { outline: 2px solid #78a7ed; outline-offset: 2px; }
+.visit-indicator { display: grid; width: 20px; height: 20px; flex: 0 0 20px; place-items: center; padding: 0; border: 1px solid #43516a; border-radius: 6px; background: transparent; color: #fff; cursor: pointer; font-size: 11px; }
 .visit-indicator.checked { border-color: #668cf7; background: #6079e8; }
+.visit-indicator:disabled { opacity: .55; cursor: wait; }
 .list-message { padding: 16px 11px; color: #8391a7; font-size: 11px; line-height: 1.6; }
 .error-message { color: #f5a6a6; }
 .sidebar-footer { display: flex; align-items: center; gap: 8px; margin-top: 13px; padding: 13px 2px 1px; border-top: 1px solid #202d41; color: #74839a; font-size: 10px; }
@@ -149,6 +152,7 @@ button { color: inherit; }
 .map-canvas .maplibregl-map { font: inherit; }
 .map-canvas .maplibregl-ctrl-group { overflow: hidden; border: 1px solid #43536b; border-radius: 10px; background: #121e30eF; box-shadow: 0 5px 18px #0005; }
 .map-canvas .maplibregl-ctrl-group button { filter: invert(.86) hue-rotate(175deg); }
+.map-action-hint { position: absolute; z-index: 2; right: 20px; bottom: 105px; padding: 8px 11px; border: 1px solid #40536e; border-radius: 9px; background: #101b2cf0; box-shadow: 0 5px 16px #0005; color: #dce7f7; font-size: 10px; pointer-events: none; }
 .visited-country-marker { position: relative; display: block; width: 24px; height: 30px; padding: 0; border: 0; background: transparent; cursor: pointer; filter: drop-shadow(0 2px 4px #061326b8); transition: transform .15s ease; }
 .visited-country-marker::before { position: absolute; top: 0; left: 2px; width: 20px; height: 20px; border: 2px solid #fff; border-radius: 50% 50% 50% 4px; background: radial-gradient(circle at 50% 45%, #fff 0 3px, #3788ff 4px 100%); content: ''; transform: rotate(-45deg); }
 .visited-country-marker::after { position: absolute; bottom: 1px; left: 9px; width: 7px; height: 7px; border-radius: 1px; background: #3788ff; content: ''; transform: rotate(45deg); }
@@ -234,6 +238,7 @@ button { color: inherit; }
   .country-detail { right: 12px; bottom: 13px; left: 12px; gap: 9px; padding: 12px; }
   .place-editor { right: 12px; bottom: 13px; left: 12px; width: calc(100% - 24px); padding: 15px; }
   .place-pick-banner { top: 10px; right: 10px; }
+  .map-action-hint { right: 12px; bottom: 96px; max-width: calc(100% - 24px); font-size: 9px; }
   .visit-button { padding: 9px 10px; font-size: 10px; }
   .map-control-panel { top: 10px; left: 10px; right: 70px; align-items: flex-start; flex-direction: column; gap: 8px; padding: 8px 9px; }
   .map-control-group { width: 100%; align-items: center; gap: 7px; }
@@ -300,6 +305,9 @@ button { color: inherit; }
 :root[data-theme] .search-box input { color: var(--theme-text); }
 :root[data-theme] .search-box input::placeholder, :root[data-theme] .list-message { color: var(--theme-muted); }
 :root[data-theme] .country-row:hover { border-color: var(--theme-border); background: var(--theme-raised); }
+:root[data-theme] .country-select { color: var(--theme-text); }
+:root[data-theme] .visit-indicator { border-color: var(--theme-border); color: var(--theme-text); }
+:root[data-theme] .visit-indicator.checked { border-color: var(--theme-accent); background: var(--theme-accent); color: #fff; }
 :root[data-theme] .country-flag, :root[data-theme] .detail-flag { border-color: var(--theme-border); background: var(--theme-raised); }
 :root[data-theme] .country-list { scrollbar-color: var(--theme-border) transparent; }
 :root[data-theme] .sidebar-footer { border-color: var(--theme-border); }
@@ -314,6 +322,7 @@ button { color: inherit; }
 :root[data-theme] .projection-choice:hover, :root[data-theme] .style-choice:hover { background: var(--theme-raised); color: var(--theme-text); }
 :root[data-theme] .control-separator { background: var(--theme-border); }
 :root[data-theme] .detail-copy h2, :root[data-theme] .map-message { color: var(--theme-text); }
+:root[data-theme] .map-action-hint { border-color: var(--theme-border); background: var(--theme-surface); color: var(--theme-text); }
 :root[data-theme] .visit-button { border-color: var(--theme-accent); background: var(--theme-accent); color: #fff; }
 :root[data-theme] .auth-card { border-color: var(--theme-border); background: linear-gradient(155deg,var(--theme-surface),var(--theme-app)); }
 :root[data-theme] .auth-card h1, :root[data-theme] .auth-form label { color: var(--theme-text); }
