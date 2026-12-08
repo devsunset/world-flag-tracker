@@ -108,9 +108,23 @@ function attachCountryLayers(
   visitedCodes: Set<string>,
   selectedCode: string | null,
 ) {
-  if (!mapInstance.getSource(COUNTRY_SOURCE_ID)) {
-    mapInstance.addSource(COUNTRY_SOURCE_ID, { type: 'geojson', data: collection })
+  const displayCollection: CountryCollection = {
+    ...collection,
+    features: collection.features.map(feature => {
+      const code = typeof feature.id === 'string' ? feature.id : ''
+      return {
+        ...feature,
+        properties: {
+          ...feature.properties,
+          trackerVisited: visitedCodes.has(code),
+          trackerSelected: selectedCode === code,
+        },
+      }
+    }),
   }
+  const source = mapInstance.getSource(COUNTRY_SOURCE_ID) as maplibregl.GeoJSONSource | undefined
+  if (!source) mapInstance.addSource(COUNTRY_SOURCE_ID, { type: 'geojson', data: displayCollection })
+  else source.setData(displayCollection)
 
   const firstLabelLayer = mapInstance.getStyle().layers?.find(layer => layer.type === 'symbol')?.id
   if (!mapInstance.getLayer(COUNTRY_FILL_ID)) {
@@ -121,14 +135,14 @@ function attachCountryLayers(
       paint: {
         'fill-color': [
           'case',
-          ['boolean', ['feature-state', 'selected'], false], '#22d3ee',
-          ['boolean', ['feature-state', 'visited'], false], '#2f80ed',
+          ['boolean', ['get', 'trackerSelected'], false], '#22d3ee',
+          ['boolean', ['get', 'trackerVisited'], false], '#2f80ed',
           '#6f88a8',
         ],
         'fill-opacity': [
           'case',
-          ['boolean', ['feature-state', 'selected'], false], 0.78,
-          ['boolean', ['feature-state', 'visited'], false], 0.72,
+          ['boolean', ['get', 'trackerSelected'], false], 0.78,
+          ['boolean', ['get', 'trackerVisited'], false], 0.72,
           0.17,
         ],
       },
@@ -143,29 +157,21 @@ function attachCountryLayers(
       paint: {
         'line-color': [
           'case',
-          ['boolean', ['feature-state', 'selected'], false], '#cffafe',
-          ['boolean', ['feature-state', 'visited'], false], '#80c2ff',
+          ['boolean', ['get', 'trackerSelected'], false], '#cffafe',
+          ['boolean', ['get', 'trackerVisited'], false], '#80c2ff',
           '#92a5bd',
         ],
         'line-opacity': 0.8,
         'line-width': [
           'case',
-          ['boolean', ['feature-state', 'selected'], false], 1.7,
-          ['boolean', ['feature-state', 'visited'], false], 1.45,
+          ['boolean', ['get', 'trackerSelected'], false], 1.7,
+          ['boolean', ['get', 'trackerVisited'], false], 1.45,
           0.5,
         ],
       },
     }, firstLabelLayer)
   }
 
-  for (const feature of collection.features) {
-    const code = typeof feature.id === 'string' ? feature.id : null
-    if (!code) continue
-    mapInstance.setFeatureState(
-      { source: COUNTRY_SOURCE_ID, id: code },
-      { visited: visitedCodes.has(code), selected: selectedCode === code },
-    )
-  }
 }
 
 function countryCenter(feature: GeoJSON.Feature<GeoJSON.Geometry, Record<string, unknown>>): [number, number] | null {
@@ -500,13 +506,9 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
 
   useEffect(() => {
     const mapInstance = map.current
-    if (!mapInstance?.getSource(COUNTRY_SOURCE_ID)) return
-    for (const country of countries) {
-      mapInstance.setFeatureState(
-        { source: COUNTRY_SOURCE_ID, id: country.code },
-        { visited: visitedCountries.includes(country.code), selected: selectedCountry === country.code },
-      )
-    }
+    const collection = countryCollection.current
+    if (!mapInstance || !collection || !mapInstance.isStyleLoaded()) return
+    attachCountryLayers(mapInstance, collection, new Set(visitedCountries), selectedCountry)
   }, [countries, selectedCountry, visitedCountries])
 
   useEffect(() => {
