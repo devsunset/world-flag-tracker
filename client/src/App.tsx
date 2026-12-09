@@ -80,13 +80,34 @@ function expressionUsesPlaceName(expression: unknown): boolean {
   return expression.some(expressionUsesPlaceName)
 }
 
-function applyMapLabelLanguage(mapInstance: maplibregl.Map, language: Language) {
+function expressionIsCountryClassFilter(expression: unknown): boolean {
+  if (!Array.isArray(expression)) return false
+  if (expression[0] === '==' && Array.isArray(expression[1]) && expression[1][0] === 'get' && expression[1][1] === 'class' && expression[2] === 'country') return true
+  return expression.some(expressionIsCountryClassFilter)
+}
+
+function localizedCountryMatch(collection: CountryCollection | null, language: Language): ExpressionSpecification {
+  const match: unknown[] = ['match', ['get', 'iso_a2']]
+  for (const feature of collection?.features ?? []) {
+    const alpha2 = feature.properties?.trackerAlpha2
+    if (typeof alpha2 === 'string' && /^[A-Z]{2}$/.test(alpha2)) {
+      match.push(alpha2, countryDisplayName(alpha2, String(feature.properties?.trackerName ?? alpha2), language))
+    }
+  }
+  match.push(null)
+  return match as ExpressionSpecification
+}
+
+function applyMapLabelLanguage(mapInstance: maplibregl.Map, language: Language, collection: CountryCollection | null) {
   if (!mapInstance.isStyleLoaded()) return
   const localizedFields = language === 'ko' ? ['name:ko', 'name_ko'] : ['name:en', 'name_en']
+  const localizedCountryNames = localizedCountryMatch(collection, language)
   for (const layer of mapInstance.getStyle().layers) {
     if (layer.type !== 'symbol' || !layer.layout?.['text-field'] || !expressionUsesPlaceName(layer.layout['text-field'])) continue
+    const isCountryName = expressionIsCountryClassFilter(layer.filter)
     const textField: ExpressionSpecification = [
       'coalesce',
+      ...(isCountryName ? [localizedCountryNames] : []),
       ...localizedFields.map(field => ['get', field] as ['get', string]),
       ['get', 'name'],
     ]
@@ -464,7 +485,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     mapInstance.on('style.load', () => {
       setMapStatus('ready')
       mapInstance.setProjection({ type: projectionRef.current })
-      applyMapLabelLanguage(mapInstance, languageRef.current)
+      applyMapLabelLanguage(mapInstance, languageRef.current, countryCollection.current)
       if (countryCollection.current) {
         attachCountryLayers(mapInstance, countryCollection.current, visitedCodesRef.current, selectedCountryRef.current)
         setCountryStatus('ready')
@@ -498,6 +519,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         if (controller.signal.aborted) return
         countryCollection.current = { type: 'FeatureCollection', features }
         attachCountryLayers(mapInstance, countryCollection.current, visitedCodesRef.current, selectedCountryRef.current)
+        applyMapLabelLanguage(mapInstance, languageRef.current, countryCollection.current)
         setCountries(validCountries)
         focusMapOnCountry(mapInstance, countryCollection.current, browserCountryCode())
         setCountryStatus('ready')
@@ -600,11 +622,11 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   useEffect(() => {
     const mapInstance = map.current
     if (!mapInstance) return
-    const updateLabels = () => applyMapLabelLanguage(mapInstance, language)
+    const updateLabels = () => applyMapLabelLanguage(mapInstance, language, countryCollection.current)
     updateLabels()
     mapInstance.on('style.load', updateLabels)
     return () => { mapInstance.off('style.load', updateLabels) }
-  }, [language])
+  }, [language, countries])
 
   useEffect(() => {
     if (activeView !== 'map' || !map.current) return
