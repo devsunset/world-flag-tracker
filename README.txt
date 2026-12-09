@@ -6,8 +6,8 @@ World Flag Tracker - 로컬 실행 안내
 - client: React + TypeScript + Vite 지도 화면
 - server: Node.js + Express REST API
 - database: 로컬 MongoDB 8.2.12
-- MongoDB 설치 위치: C:\devspace\MongoDB
-- MongoDB 데이터: C:\devspace\MongoDB\data\db
+- MongoDB 설치 위치: \MongoDB
+- MongoDB 데이터: \MongoDB\data\db
 - API 주소: http://127.0.0.1:4000
 - 웹 화면: http://localhost:3000
 
