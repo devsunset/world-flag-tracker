@@ -8,11 +8,6 @@ export default defineConfig({
     // Keep it out of Vite's dependency prebundle so the worker URL resolves.
     exclude: ['maplibre-gl'],
   },
-  server: {
-    port: 3000,
-    strictPort: true,
-    proxy: {
-      '/api': 'http://127.0.0.1:4001',
-    },
-  }
+  // 개발 서버 프록시는 더 이상 사용하지 않습니다. 백엔드 API는
+  // App.tsx의 API_BASE_URL로 직접 호출됩니다.
 })
