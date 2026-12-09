@@ -29,6 +29,14 @@ echo " - PORT:     $PORT"
 echo " - USE_HTTPS: ${USE_HTTPS:-false}"
 echo "========================================"
 
-# 4. Node.js 서버 실행 (로그 표준 출력)
-#exec node index.js "$@" 
-node index.js "$@" &
+# 4. Node.js 서버 백그라운드 실행 (로그 표준 출력)
+LOG_FILE="server.log"
+PID_FILE="server.pid"
+
+echo "백그라운드에서 서버를 시작합니다..."
+nohup node index.js "$@" > "$LOG_FILE" 2>&1 &
+echo $! > "$PID_FILE"
+
+echo "PID: $(cat "$PID_FILE")"
+echo "로그: $LOG_FILE"
+echo "중지하려면 ./stop.sh 를 실행하세요."

@@ -34,6 +34,21 @@ const scrypt = promisify(crypto.scrypt);
 const app = express();
 app.use(express.json({ limit: '20kb' }));
 
+const CORS_ORIGIN = process.env.CORS_ORIGIN || 'https://world-flag-tracker.web.app';
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin === CORS_ORIGIN) {
+    res.header('Access-Control-Allow-Origin', origin);
+    res.header('Access-Control-Allow-Credentials', 'true');
+    res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Content-Type');
+  }
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  next();
+});
+
 function reportDatabaseError(res, error) {
   console.error('MongoDB operation failed:', error.message);
   res.status(500).json({ error: '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' });
@@ -49,8 +64,10 @@ function getCookie(req, key) {
 }
 
 function sessionCookie(token, maxAge) {
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-  return `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+  const useHttps = process.env.USE_HTTPS === 'true';
+  const secure = useHttps ? '; Secure' : '';
+  const sameSite = useHttps ? '; SameSite=None' : '; SameSite=Lax';
+  return `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly${sameSite}; Max-Age=${maxAge}${secure}`;
 }
 
 async function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {

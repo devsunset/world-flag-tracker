@@ -395,7 +395,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     try {
       const lookup = async (lookupLanguage: Language) => {
         const query = new URLSearchParams({ latitude: String(latitude), longitude: String(longitude), language: lookupLanguage })
-        const response = await fetch(`${API_BASE_URL}/api/geocode/reverse?${query}`)
+        const response = await fetch(`${API_BASE_URL}/api/geocode/reverse?${query}`, { credentials: 'include' })
         const data = await response.json() as { name?: string; error?: string }
         if (!response.ok || typeof data.name !== 'string' || !data.name.trim()) throw new Error(data.error || t.placeLookupError)
         return data.name.trim()
@@ -428,8 +428,8 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     setPersistenceStatus('loading')
     setRecordError('')
     Promise.allSettled([
-      fetch(API_BASE_URL + '/api/visits', { signal: controller.signal }),
-      fetch(API_BASE_URL + '/api/places', { signal: controller.signal }),
+      fetch(API_BASE_URL + '/api/visits', { signal: controller.signal, credentials: 'include' }),
+      fetch(API_BASE_URL + '/api/places', { signal: controller.signal, credentials: 'include' }),
     ])
       .then(async ([visitsResult, placesResult]) => {
         if (visitsResult.status === 'rejected') throw visitsResult.reason
@@ -461,7 +461,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     if (activeView !== 'ranking') return
     const controller = new AbortController()
     setLeaderboardError('')
-    fetch(API_BASE_URL + '/api/leaderboard', { signal: controller.signal })
+    fetch(API_BASE_URL + '/api/leaderboard', { signal: controller.signal, credentials: 'include' })
       .then(async response => {
         if (!response.ok) throw new Error(language === 'ko' ? '순위 정보를 불러오지 못했습니다.' : 'Could not load rankings.')
         return response.json() as Promise<{ leaderboard?: RankedTraveler[] }>
@@ -493,7 +493,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     setProfileNameError('')
     setSavingName(true)
     try {
-      const response = await fetch(API_BASE_URL + '/api/profile', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ displayName }) })
+      const response = await fetch(API_BASE_URL + '/api/profile', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ displayName }), credentials: 'include' })
       const data = await response.json() as { displayName?: string; error?: string }
       if (!response.ok) throw new Error(localizedApiError(data.error, language) || t.profileSaveError)
       setProfileName(data.displayName ?? displayName)
@@ -813,6 +813,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     try {
       const response = await fetch(`${API_BASE_URL}/api/visits/${encodeURIComponent(code)}`, {
         method: wasVisited ? 'DELETE' : 'PUT',
+        credentials: 'include',
       })
       const data = await response.json() as { visited?: unknown; error?: string }
       if (!response.ok) throw new Error(localizedApiError(data.error, language) || `${t.visitSaveError} (${response.status})`)
@@ -837,6 +838,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...pendingPlace, nameKo: names.ko, nameEn: names.en }),
+        credentials: 'include',
       })
       const data = await response.json() as { places?: SavedPlace[]; visited?: string[]; error?: string }
       if (!response.ok || !Array.isArray(data.places) || !Array.isArray(data.visited)) {
@@ -860,7 +862,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     if (deletingPlace) return
     setDeletingPlace(true)
     try {
-      const response = await fetch(`${API_BASE_URL}/api/places/${encodeURIComponent(placeId)}`, { method: 'DELETE' })
+      const response = await fetch(`${API_BASE_URL}/api/places/${encodeURIComponent(placeId)}`, { method: 'DELETE', credentials: 'include' })
       const data = await response.json() as { places?: SavedPlace[]; visited?: string[]; error?: string }
       if (!response.ok || !Array.isArray(data.places)) throw new Error(localizedApiError(data.error, language) || t.placeSaveError)
       const deletedPlace = savedPlaces.find(place => place.id === placeId)
@@ -869,12 +871,12 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
       if (removesLastCountryPlace && deletedPlace && selectedCountry === deletedPlace.countryCode) setSelectedCountry(null)
       let updatedVisited = Array.isArray(data.visited) ? data.visited : null
       if (removesLastCountryPlace && deletedPlace) {
-        const visitResponse = await fetch(`${API_BASE_URL}/api/visits/${encodeURIComponent(deletedPlace.countryCode)}`, { method: 'DELETE' })
+        const visitResponse = await fetch(`${API_BASE_URL}/api/visits/${encodeURIComponent(deletedPlace.countryCode)}`, { method: 'DELETE', credentials: 'include' })
         const visitData = await visitResponse.json() as { visited?: unknown; error?: string }
         if (!visitResponse.ok || !Array.isArray(visitData.visited)) throw new Error(localizedApiError(visitData.error, language) || t.placeSaveError)
         updatedVisited = visitData.visited.filter((code): code is string => typeof code === 'string')
       } else if (!updatedVisited) {
-        const visitsResponse = await fetch(API_BASE_URL + '/api/visits')
+        const visitsResponse = await fetch(API_BASE_URL + '/api/visits', { credentials: 'include' })
         const visitData = await visitsResponse.json() as { visited?: unknown; error?: string }
         if (!visitsResponse.ok || !Array.isArray(visitData.visited)) throw new Error(localizedApiError(visitData.error, language) || t.placeSaveError)
         updatedVisited = visitData.visited.filter((code): code is string => typeof code === 'string')
@@ -904,7 +906,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     placeLookupRequest.current += 1
     setActiveView('map')
     try {
-      const response = await fetch(`${API_BASE_URL}/api/travelers/${encodeURIComponent(traveler.userId)}/map`)
+      const response = await fetch(`${API_BASE_URL}/api/travelers/${encodeURIComponent(traveler.userId)}/map`, { credentials: 'include' })
       const data = await response.json() as { traveler?: { userId?: string; username?: string; displayName?: string }; visited?: unknown; places?: unknown; error?: string }
       if (!response.ok || !data.traveler || !Array.isArray(data.visited) || !Array.isArray(data.places)) {
         throw new Error(localizedApiError(data.error, language) || t.travelerMapError)
@@ -1282,7 +1284,7 @@ export default function App() {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch(API_BASE_URL + '/api/me', { signal: controller.signal })
+    fetch(API_BASE_URL + '/api/me', { signal: controller.signal, credentials: 'include' })
       .then(async response => {
         if (response.status === 401) return null
         if (!response.ok) throw new Error(t.serverUnavailable)
@@ -1296,7 +1298,7 @@ export default function App() {
   }, [])
 
   const logout = async () => {
-    await fetch(API_BASE_URL + '/api/auth/logout', { method: 'POST' }).catch(() => undefined)
+    await fetch(API_BASE_URL + '/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => undefined)
     setAccount(null)
   }
 
@@ -1349,6 +1351,7 @@ function AuthScreen({ onAuthenticated, serverError, onClose, initialMode, langua
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password, ...(mode === 'register' ? { displayName } : {}) }),
+        credentials: 'include',
       })
       const data = await response.json() as { account?: Account; error?: string }
       if (!response.ok || !data.account) throw new Error(localizedApiError(data.error, language) || t.requestFailed)
