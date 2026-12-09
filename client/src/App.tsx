@@ -74,19 +74,23 @@ function countryDisplayName(alpha2: string, fallback: string, language: Language
   try { return new Intl.DisplayNames([language === 'ko' ? 'ko-KR' : 'en'], { type: 'region' }).of(alpha2) ?? fallback } catch { return fallback }
 }
 
-function expressionUsesPlaceName(expression: unknown): boolean {
-  if (!Array.isArray(expression)) return false
-  if (expression[0] === 'get' && typeof expression[1] === 'string' && /^name(?::|_|$)/.test(expression[1])) return true
-  return expression.some(expressionUsesPlaceName)
-}
-
 function expressionIsCountryClassFilter(expression: unknown): boolean {
   if (!Array.isArray(expression)) return false
   if (expression[0] === '==' && Array.isArray(expression[1]) && expression[1][0] === 'get' && expression[1][1] === 'class' && expression[2] === 'country') return true
   return expression.some(expressionIsCountryClassFilter)
 }
 
+function expressionUsesPlaceName(expression: unknown): boolean {
+  if (typeof expression === 'string') return /\{name(?::|_|\})/.test(expression)
+  if (!Array.isArray(expression)) return false
+  if (expression[0] === 'get' && typeof expression[1] === 'string' && /^name(?::|_|$)/.test(expression[1])) return true
+  return expression.some(expressionUsesPlaceName)
+}
+
 function localizedCountryMatch(collection: CountryCollection | null, language: Language): ExpressionSpecification {
+  const localizedFields = language === 'ko'
+    ? ['name:ko', 'name_ko', 'name:latin', 'name']
+    : ['name:en', 'name_en', 'name:latin', 'name']
   const match: unknown[] = ['match', ['get', 'iso_a2']]
   for (const feature of collection?.features ?? []) {
     const alpha2 = feature.properties?.trackerAlpha2
@@ -94,22 +98,36 @@ function localizedCountryMatch(collection: CountryCollection | null, language: L
       match.push(alpha2, countryDisplayName(alpha2, String(feature.properties?.trackerName ?? alpha2), language))
     }
   }
-  match.push(null)
+  // The match default must remain a string expression. A null default can
+  // invalidate the whole symbol layer during initial style loading.
+  match.push(['coalesce', ...localizedFields.map(field => ['get', field])])
   return match as ExpressionSpecification
 }
 
 function applyMapLabelLanguage(mapInstance: maplibregl.Map, language: Language, collection: CountryCollection | null) {
-  if (!mapInstance.isStyleLoaded()) return
-  const localizedFields = language === 'ko' ? ['name:ko', 'name_ko'] : ['name:en', 'name_en']
+  const layers = mapInstance.getStyle()?.layers
+  // isStyleLoaded() is false while tiles are still loading, even though the
+  // style layers are already editable. Avoid skipping startup label updates.
+  if (!layers?.length) return
+  // OpenFreeMap styles often use a bilingual expression. Replace those expressions
+  // instead of layering another name on top of them.
+  const localizedFields = language === 'ko'
+    ? ['name:ko', 'name_ko', 'name:latin', 'name']
+    : ['name:en', 'name_en', 'name:latin', 'name']
   const localizedCountryNames = localizedCountryMatch(collection, language)
-  for (const layer of mapInstance.getStyle().layers) {
-    if (layer.type !== 'symbol' || !layer.layout?.['text-field'] || !expressionUsesPlaceName(layer.layout['text-field'])) continue
-    const isCountryName = expressionIsCountryClassFilter(layer.filter)
+  for (const layer of layers) {
+    if (layer.type !== 'symbol') continue
+    const isCountryName = /(?:^|[_-])country(?:[_-]|$)/i.test(layer.id)
+      || (layer.type === 'symbol' && 'source-layer' in layer && layer['source-layer'] === 'place'
+        && expressionIsCountryClassFilter(layer.filter))
+    if (isCountryName) {
+      mapInstance.setLayoutProperty(layer.id, 'text-field', localizedCountryNames)
+      continue
+    }
+    if (!layer.layout?.['text-field'] || !expressionUsesPlaceName(layer.layout['text-field'])) continue
     const textField: ExpressionSpecification = [
       'coalesce',
-      ...(isCountryName ? [localizedCountryNames] : []),
       ...localizedFields.map(field => ['get', field] as ['get', string]),
-      ['get', 'name'],
     ]
     mapInstance.setLayoutProperty(layer.id, 'text-field', textField)
   }
@@ -485,11 +503,11 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     mapInstance.on('style.load', () => {
       setMapStatus('ready')
       mapInstance.setProjection({ type: projectionRef.current })
-      applyMapLabelLanguage(mapInstance, languageRef.current, countryCollection.current)
       if (countryCollection.current) {
         attachCountryLayers(mapInstance, countryCollection.current, visitedCodesRef.current, selectedCountryRef.current)
         setCountryStatus('ready')
       }
+      applyMapLabelLanguage(mapInstance, languageRef.current, countryCollection.current)
     })
 
     mapInstance.on('load', async () => {
@@ -503,14 +521,19 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
           const properties = feature.properties ?? {}
           const code = countryCode(properties)
           if (!code) return []
-          const alpha2Value = properties['ISO3166-1-Alpha-2']
+          const alpha2Value = properties['ISO3166-1-Alpha-2'] ?? properties.ISO_A2 ?? properties.ISO_A2_EH
           const alpha2 = typeof alpha2Value === 'string' ? alpha2Value : ''
           const nameValue = properties.name ?? properties.ADMIN ?? properties.NAME
           const name = typeof nameValue === 'string' ? nameValue : code
           const mapFeature: GeoJSON.Feature<GeoJSON.Geometry, Record<string, unknown>> = {
             ...feature,
             id: code,
-            properties: { ...properties, trackerCode: code, trackerAlpha2: alpha2, trackerName: name },
+            properties: {
+              ...properties,
+              trackerCode: code,
+              trackerAlpha2: alpha2,
+              trackerName: name,
+            },
           }
           validCountries.push({ code, alpha2, name })
           return [mapFeature]
