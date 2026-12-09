@@ -22,7 +22,7 @@ function loadLocalEnvironment() {
 
 loadLocalEnvironment();
 
-const PORT = Number(process.env.PORT || 4000);
+const PORT = Number(process.env.PORT || 4001);
 const HOST = process.env.HOST || '127.0.0.1';
 const MONGODB_URI = process.env.MONGODB_URI;
 const DATABASE_NAME = process.env.MONGODB_DB || 'world_flag_tracker';

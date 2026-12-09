@@ -8,7 +8,7 @@ World Flag Tracker - 로컬 실행 안내
 - database: 로컬 MongoDB 8.2.12
 - MongoDB 설치 위치: \MongoDB
 - MongoDB 데이터: \MongoDB\data\db
-- API 주소: http://127.0.0.1:4000
+- API 주소: http://127.0.0.1:4001
 - 웹 화면: http://localhost:3000
 
 방문 기록은 MongoDB에 사용자 계정별로 저장됩니다. 로그인 세션은 서버가 발급하는
