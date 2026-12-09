@@ -1,5 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const http = require('node:http');
+const https = require('node:https');
 const crypto = require('node:crypto');
 const { promisify } = require('node:util');
 const express = require('express');
@@ -312,8 +314,24 @@ async function startServer() {
     } catch (error) { reportDatabaseError(res, error); }
   });
 
-  const server = app.listen(PORT, HOST, () => {
-    console.log(`World Flag Tracker API ready at http://${HOST}:${PORT}`);
+  const useHttps = process.env.USE_HTTPS === 'true';
+  let server;
+
+  if (useHttps) {
+    const keyPath = path.resolve(__dirname, process.env.SSL_KEY_PATH || 'private.key');
+    const certPath = path.resolve(__dirname, process.env.SSL_CERT_PATH || 'certificate.crt');
+    const credentials = {
+      key: fs.readFileSync(keyPath, 'utf8'),
+      cert: fs.readFileSync(certPath, 'utf8'),
+    };
+    server = https.createServer(credentials, app);
+  } else {
+    server = http.createServer(app);
+  }
+
+  server.listen(PORT, HOST, () => {
+    const protocol = useHttps ? 'https' : 'http';
+    console.log(`World Flag Tracker API ready at ${protocol}://${HOST}:${PORT}`);
     console.log(`MongoDB connected; database: ${DATABASE_NAME}`);
   });
 
