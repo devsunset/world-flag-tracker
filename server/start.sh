@@ -30,4 +30,5 @@ echo " - USE_HTTPS: ${USE_HTTPS:-false}"
 echo "========================================"
 
 # 4. Node.js 서버 실행 (로그 표준 출력)
-exec node index.js "$@"
+#exec node index.js "$@" 
+node index.js "$@" &
