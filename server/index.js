@@ -165,14 +165,16 @@ async function startServer() {
 
   app.get('/api/leaderboard', async (_req, res) => {
     try {
-      const [allAccounts, allVisits] = await Promise.all([
+      const [allAccounts, allVisits, allPlaceCounts] = await Promise.all([
         accounts.find({}, { projection: { username: 1, displayName: 1 } }).toArray(),
         visits.find({ _id: { $ne: 'default' } }).toArray(),
+        places.aggregate([{ $group: { _id: '$userId', count: { $sum: 1 } } }]).toArray(),
       ]);
       const visitCount = new Map(allVisits.map(record => [record._id, Array.isArray(record.visited) ? record.visited.length : 0]));
+      const placeCount = new Map(allPlaceCounts.map(record => [record._id, record.count]));
       const leaderboard = allAccounts
-        .map(account => ({ userId: account._id, username: account.username, displayName: account.displayName, visitedCount: visitCount.get(account._id) ?? 0 }))
-        .sort((a, b) => b.visitedCount - a.visitedCount || a.displayName.localeCompare(b.displayName));
+        .map(account => ({ userId: account._id, username: account.username, displayName: account.displayName, visitedCount: visitCount.get(account._id) ?? 0, placeCount: placeCount.get(account._id) ?? 0 }))
+        .sort((a, b) => b.visitedCount - a.visitedCount || b.placeCount - a.placeCount || a.displayName.localeCompare(b.displayName));
       res.json({ leaderboard });
     } catch (error) { reportDatabaseError(res, error); }
   });

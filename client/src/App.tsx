@@ -50,7 +50,7 @@ const TEXT = {
     travelMap:'MY TRAVEL MAP', travelerMapEyebrow:'TRAVELER MAP', returnToMyMap:'내 지도 보기', returnToRanking:'랭킹으로', travelStats:'방문 현황', visitedCountries:'방문 국가', visitedRegions:'방문 지역', countries:'개국', countryList:'국가 목록', countryCount:'개 국가', loading:'불러오는 중', search:'국가명 또는 코드 검색', clearSearch:'검색 지우기', countryLoading:'세계 국가 정보를 불러오고 있어요…', countryError:'국가 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.', noResults:'검색 결과가 없습니다.', visited:'방문 완료', unvisited:'미방문',
     guestFooter:'게스트 모드 · 기록하려면 로그인하세요', readyFooter:'방문 기록이 준비됐어요', loadingFooter:'방문 기록을 불러오는 중', errorFooter:'방문 기록을 불러오지 못했어요', retry:'다시 연결',
     surface:'지도 표면', surfaceAria:'지도 표면 방식', style:'지도 스타일', styleAria:'지도 스타일', mapLoading:'지도를 불러오는 중…', mapError:'지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.', deselect:'선택 해제', visitedCountry:'방문한 국가', notVisitedCountry:'아직 방문하지 않은 국가', loginToRecord:'로그인 후 기록', cancelVisit:'방문 기록 취소', recordVisit:'방문 기록하기',
-    explorers:'WORLD EXPLORERS', rankingTitle:'세계를 가장 많이 여행한 사람', rankingSubtitle:'기록된 방문 국가 수로 보는 여행자 순위', participants:'참여 여행자', firstTraveler:'첫 여행자 기록을 기다리고 있어요', rankingPrompt:'내 지도에 방문한 나라를 기록하면 랭킹에 참여할 수 있어요.', recordOnMap:'내 지도에서 기록하기', me:'나', rankingNote:'계정에 저장된 방문 기록을 기준으로 순위를 집계합니다.', openTravelerMap:'여행자 지도 보기', sortRankings:'정렬 기준', sortMostCountries:'방문 국가 많은 순', sortFewestCountries:'방문 국가 적은 순', sortName:'이름순', previousPage:'이전', nextPage:'다음', pageOf:'{current} / {total} 페이지', pageSize:'페이지당', travelerMapLoading:'여행자 지도를 불러오는 중…', travelerMapError:'여행자 지도를 불러오지 못했어요.',
+    explorers:'WORLD EXPLORERS', rankingTitle:'세계를 가장 많이 여행한 사람', rankingSubtitle:'방문 국가 수와 도시 수로 보는 여행자 순위', participants:'참여 여행자', firstTraveler:'첫 여행자 기록을 기다리고 있어요', rankingPrompt:'내 지도에 방문한 나라를 기록하면 랭킹에 참여할 수 있어요.', recordOnMap:'내 지도에서 기록하기', me:'나', rankingNote:'계정에 저장된 방문 기록을 기준으로 순위를 집계합니다.', openTravelerMap:'여행자 지도 보기', sortRankings:'정렬 기준', sortMostCountries:'방문 국가 순', sortMostPlaces:'방문 도시 순', sortName:'이름순', rankCountries:'국가', rankPlaces:'도시', openMenu:'메뉴 열기', closeMenu:'메뉴 닫기', previousPage:'이전', nextPage:'다음', pageOf:'{current} / {total} 페이지', pageSize:'페이지당', travelerMapLoading:'여행자 지도를 불러오는 중…', travelerMapError:'여행자 지도를 불러오지 못했어요.',
     authLoading:'지도와 기록을 준비하는 중…', serverUnavailable:'로그인 서버에 연결할 수 없습니다.', nickname:'여행자 별칭', profileSaveError:'별칭을 저장하지 못했습니다.', profileNameRequired:'별칭을 입력해 주세요.', visitLoadError:'방문 기록을 불러오지 못했어요. 다시 시도해 주세요.', visitSaveError:'방문 기록을 저장하지 못했어요.',
     authClose:'로그인 창 닫기', loginTitle:'로그인하고 여행을 기록해요', signupTitle:'여행 기록을 시작해요', loginIntro:'로그인해 여행 기록을 이어서 확인하세요.', signupIntro:'가입해 방문 기록과 랭킹을 시작하세요.', accountMenu:'계정 메뉴', travelerNickname:'여행자 별칭', leaderboardName:'랭킹에 표시할 이름', username:'아이디', usernamePlaceholder:'영문, 숫자, 밑줄 3~20자', password:'비밀번호', passwordPlaceholder:'비밀번호를 입력해 주세요', passwordRulePlaceholder:'대문자·숫자·특수문자 포함', passwordRules:'비밀번호 조건', passwordAgain:'비밀번호 확인', passwordAgainPlaceholder:'비밀번호를 다시 입력해 주세요', processing:'처리 중…', createAccount:'계정 만들기', passwordCriteria:'비밀번호 조건을 모두 충족해 주세요.', passwordMismatch:'비밀번호가 서로 다릅니다.', requestFailed:'요청을 처리하지 못했습니다.', loginUnavailable:'로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.',
     mapLabel:'세계 지도', rankingLabel:'여행자 랭킹', language:'언어', themeLabel:'화면 색상', themeDark:'다크', themeLight:'밝은색', themeOcean:'바다색', themeForest:'숲색', doubleClickHelp:'지도 더블클릭으로 방문 위치를 선택하세요', longPressHelp:'지도를 꾹 누르면 방문 위치를 선택할 수 있어요',
@@ -61,7 +61,7 @@ const TEXT = {
     travelMap:'MY TRAVEL MAP', travelerMapEyebrow:'TRAVELER MAP', returnToMyMap:'My map', returnToRanking:'Rankings', travelStats:'Travel stats', visitedCountries:'Countries', visitedRegions:'Places', countries:'countries', countryList:'Countries', countryCount:'countries', loading:'Loading', search:'Search by country or code', clearSearch:'Clear search', countryLoading:'Loading countries…', countryError:'Could not load countries. Check your connection and refresh.', noResults:'No results found.', visited:'Visited', unvisited:'Not visited',
     guestFooter:'Guest mode · Log in to save your travels', readyFooter:'Your travel records are ready', loadingFooter:'Loading travel records', errorFooter:'Could not load travel records', retry:'Retry',
     surface:'Projection', surfaceAria:'Map projection', style:'Map style', styleAria:'Map style', mapLoading:'Loading map…', mapError:'Could not load the map. Check your connection.', deselect:'Clear selection', visitedCountry:'Visited', notVisitedCountry:'Not visited yet', loginToRecord:'Log in to save', cancelVisit:'Remove visit', recordVisit:'Mark as visited',
-    explorers:'WORLD EXPLORERS', rankingTitle:'Most traveled explorers', rankingSubtitle:'Ranked by the number of countries recorded', participants:'Travelers', firstTraveler:'Waiting for the first traveler', rankingPrompt:'Mark countries on your map to join the ranking.', recordOnMap:'Add visits on my map', me:'Me', rankingNote:'Rankings are based on visits saved to each account.', openTravelerMap:'View traveler map', sortRankings:'Sort by', sortMostCountries:'Most countries', sortFewestCountries:'Fewest countries', sortName:'Name', previousPage:'Previous', nextPage:'Next', pageOf:'Page {current} of {total}', pageSize:'Per page', travelerMapLoading:'Loading traveler map…', travelerMapError:'Could not load the traveler map.',
+    explorers:'WORLD EXPLORERS', rankingTitle:'Most traveled explorers', rankingSubtitle:'Ranked by visited countries and cities', participants:'Travelers', firstTraveler:'Waiting for the first traveler', rankingPrompt:'Mark countries on your map to join the ranking.', recordOnMap:'Add visits on my map', me:'Me', rankingNote:'Rankings are based on visits saved to each account.', openTravelerMap:'View traveler map', sortRankings:'Sort by', sortMostCountries:'Countries visited', sortMostPlaces:'Cities visited', sortName:'Name', rankCountries:'Countries', rankPlaces:'Cities', openMenu:'Open menu', closeMenu:'Close menu', previousPage:'Previous', nextPage:'Next', pageOf:'Page {current} of {total}', pageSize:'Per page', travelerMapLoading:'Loading traveler map…', travelerMapError:'Could not load the traveler map.',
     authLoading:'Preparing your map and records…', serverUnavailable:'Could not connect to the login server.', nickname:'Display name', profileSaveError:'Could not save your display name.', profileNameRequired:'Enter a display name.', visitLoadError:'Could not load your travel records. Please try again.', visitSaveError:'Could not save your travel records.',
     authClose:'Close login dialog', loginTitle:'Log in to track your travels', signupTitle:'Start tracking your travels', loginIntro:'Log in to continue viewing your travel records.', signupIntro:'Create an account to save visits and join the ranking.', accountMenu:'Account menu', travelerNickname:'Display name', leaderboardName:'Name shown in rankings', username:'Username', usernamePlaceholder:'3–20 letters, numbers, or underscores', password:'Password', passwordPlaceholder:'Enter your password', passwordRulePlaceholder:'Uppercase, number, and symbol required', passwordRules:'Password requirements', passwordAgain:'Confirm password', passwordAgainPlaceholder:'Enter your password again', processing:'Processing…', createAccount:'Create account', passwordCriteria:'Please meet all password requirements.', passwordMismatch:'Passwords do not match.', requestFailed:'The request could not be completed.', loginUnavailable:'Could not log in. Please try again shortly.',
     mapLabel:'World map', rankingLabel:'Traveler ranking', language:'Language', themeLabel:'Theme', themeDark:'Dark', themeLight:'Light', themeOcean:'Ocean', themeForest:'Forest', doubleClickHelp:'Double-click the map to choose a visited place', longPressHelp:'Press and hold the map to choose a visited place',
@@ -157,7 +157,7 @@ type Country = {
 }
 
 type CountryCollection = GeoJSON.FeatureCollection<GeoJSON.Geometry, Record<string, unknown>>
-type RankedTraveler = { userId: string; username: string; displayName: string; visitedCount: number }
+type RankedTraveler = { userId: string; username: string; displayName: string; visitedCount: number; placeCount: number }
 type Account = { id: string; username: string; displayName: string }
 type PlaceNames = { ko: string; en: string }
 type SavedPlace = { id: string; countryCode: string; name?: string; nameKo?: string; nameEn?: string; longitude: number; latitude: number; createdAt?: string }
@@ -347,12 +347,13 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   const [activeView, setActiveView] = useState<'map' | 'ranking'>('map')
   const [leaderboard, setLeaderboard] = useState<RankedTraveler[]>([])
   const [leaderboardError, setLeaderboardError] = useState('')
-  const [leaderboardSort, setLeaderboardSort] = useState<'most' | 'fewest' | 'name'>('most')
+  const [leaderboardSort, setLeaderboardSort] = useState<'countries' | 'places' | 'name'>('countries')
   const [leaderboardPage, setLeaderboardPage] = useState(1)
   const [leaderboardPageSize, setLeaderboardPageSize] = useState(10)
   const [viewingTraveler, setViewingTraveler] = useState<TravelerMap | null>(null)
   const [travelerMapLoading, setTravelerMapLoading] = useState(false)
   const [travelerMapError, setTravelerMapError] = useState('')
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => window.matchMedia('(max-width: 650px)').matches)
 
   const countryByCode = useMemo(() => new Map(countries.map(country => [country.code, country])), [countries])
   const filteredCountries = useMemo(() => {
@@ -373,15 +374,15 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   languageRef.current = language
   const sortedLeaderboard = useMemo(() => {
     const rows = [...leaderboard]
-    if (leaderboardSort === 'fewest') rows.sort((a, b) => a.visitedCount - b.visitedCount || a.displayName.localeCompare(b.displayName, language))
-    else if (leaderboardSort === 'name') rows.sort((a, b) => a.displayName.localeCompare(b.displayName, language) || b.visitedCount - a.visitedCount)
-    else rows.sort((a, b) => b.visitedCount - a.visitedCount || a.displayName.localeCompare(b.displayName, language))
+    if (leaderboardSort === 'places') rows.sort((a, b) => b.placeCount - a.placeCount || b.visitedCount - a.visitedCount || a.displayName.localeCompare(b.displayName, language))
+    else if (leaderboardSort === 'name') rows.sort((a, b) => a.displayName.localeCompare(b.displayName, language) || b.visitedCount - a.visitedCount || b.placeCount - a.placeCount)
+    else rows.sort((a, b) => b.visitedCount - a.visitedCount || b.placeCount - a.placeCount || a.displayName.localeCompare(b.displayName, language))
     return rows
   }, [leaderboard, leaderboardSort, language])
   const leaderboardPageCount = Math.max(1, Math.ceil(sortedLeaderboard.length / leaderboardPageSize))
   const currentLeaderboardPage = Math.min(leaderboardPage, leaderboardPageCount)
   const visibleLeaderboard = sortedLeaderboard.slice((currentLeaderboardPage - 1) * leaderboardPageSize, currentLeaderboardPage * leaderboardPageSize)
-  const maxLeaderboardVisits = leaderboard.reduce((max, item) => Math.max(max, item.visitedCount), 1)
+  const maxLeaderboardScore = leaderboard.reduce((max, item) => Math.max(max, leaderboardSort === 'places' ? item.placeCount : item.visitedCount), 1)
 
   const lookupPlaceName = async (latitude: number, longitude: number) => {
     const requestId = ++placeLookupRequest.current
@@ -941,7 +942,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   }
 
   return (
-    <main className="app-shell">
+    <main className={`app-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
       <aside className="sidebar">
         <header className="brand">
           <div className="brand-mark" aria-hidden="true">🌍</div>
@@ -1051,6 +1052,16 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         </footer>
       </aside>
 
+      {!sidebarCollapsed && <button type="button" className="sidebar-backdrop" onClick={() => setSidebarCollapsed(true)} aria-label={t.closeMenu} />}
+      <button
+        type="button"
+        className="sidebar-toggle"
+        onClick={() => setSidebarCollapsed(collapsed => !collapsed)}
+        aria-label={sidebarCollapsed ? t.openMenu : t.closeMenu}
+        aria-expanded={!sidebarCollapsed}
+        title={sidebarCollapsed ? t.openMenu : t.closeMenu}
+      >{sidebarCollapsed ? '›' : '‹'}</button>
+
       <section hidden={activeView !== 'map'} className="map-panel" aria-label={t.mapLabel}>
         <div ref={mapContainer} className="map-canvas" />
         {viewingTraveler && <div className="traveler-map-banner"><span>{viewingTraveler.displayName}<small>({viewingTraveler.username})</small></span><button type="button" onClick={() => setActiveView('ranking')}>{t.returnToRanking}</button><button type="button" onClick={returnToMyMap}>{t.returnToMyMap}</button></div>}
@@ -1159,7 +1170,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         </header>
         {leaderboardError && <p className="ranking-error" role="alert">{leaderboardError}</p>}
         <div className="ranking-toolbar">
-          <label><span>{t.sortRankings}</span><select value={leaderboardSort} onChange={event => { setLeaderboardSort(event.target.value as typeof leaderboardSort); setLeaderboardPage(1) }}><option value="most">{t.sortMostCountries}</option><option value="fewest">{t.sortFewestCountries}</option><option value="name">{t.sortName}</option></select></label>
+          <label><span>{t.sortRankings}</span><select value={leaderboardSort} onChange={event => { setLeaderboardSort(event.target.value as typeof leaderboardSort); setLeaderboardPage(1) }}><option value="countries">{t.sortMostCountries}</option><option value="places">{t.sortMostPlaces}</option><option value="name">{t.sortName}</option></select></label>
           <label><span>{t.pageSize}</span><select value={leaderboardPageSize} onChange={event => { setLeaderboardPageSize(Number(event.target.value)); setLeaderboardPage(1) }}><option value={10}>10</option><option value={20}>20</option><option value={50}>50</option></select></label>
         </div>
         {!leaderboardError && leaderboard.length === 0 ? <div className="ranking-empty"><span>🧭</span><h3>{t.firstTraveler}</h3><p>{t.rankingPrompt}</p><button type="button" onClick={returnToMyMap}>{t.recordOnMap}</button></div> : (
@@ -1170,8 +1181,11 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
               <span className={`rank-medal rank-${rank}`}>{rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : String(rank).padStart(2, '0')}</span>
               <span className="rank-avatar">{[...traveler.displayName][0]}</span>
               <span className="rank-name"><span className="rank-display-name">{traveler.displayName}</span><span className="rank-username">({traveler.username})</span>{traveler.userId === userId && <small className="rank-me">{t.me}</small>}<small className="rank-map-hint">{t.openTravelerMap} ↗</small></span>
-              <strong className="rank-count">{traveler.visitedCount}<small>{countryUnit(traveler.visitedCount)}</small></strong>
-              <span className="rank-progress"><i style={{ width: `${Math.min(100, (traveler.visitedCount / maxLeaderboardVisits) * 100)}%` }} /></span>
+              <span className="rank-counts">
+                <strong className="rank-count">{traveler.visitedCount}<small>{t.rankCountries}</small></strong>
+                <strong className="rank-count">{traveler.placeCount}<small>{t.rankPlaces}</small></strong>
+              </span>
+              <span className="rank-progress"><i style={{ width: `${Math.min(100, ((leaderboardSort === 'places' ? traveler.placeCount : traveler.visitedCount) / maxLeaderboardScore) * 100)}%` }} /></span>
             </li>
             })}
           </ol>
