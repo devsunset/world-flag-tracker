@@ -29,7 +29,9 @@ const HOST = process.env.HOST || '127.0.0.1';
 const MONGODB_URI = process.env.MONGODB_URI;
 const DATABASE_NAME = process.env.MONGODB_DB || 'world_flag_tracker';
 const SESSION_COOKIE = 'wft_session';
-const SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+const SESSION_DB_TTL_MS = 10 * 365 * 24 * 60 * 60 * 1000;
+const SESSION_COOKIE_MAX_AGE_SECONDS = 400 * 24 * 60 * 60;
+const SESSION_RENEW_THRESHOLD_MS = 9 * 365 * 24 * 60 * 60 * 1000;
 const scrypt = promisify(crypto.scrypt);
 const app = express();
 app.use(express.json({ limit: '20kb' }));
@@ -41,7 +43,7 @@ app.use((req, res, next) => {
     res.header('Access-Control-Allow-Origin', origin);
     res.header('Access-Control-Allow-Credentials', 'true');
     res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
-    res.header('Access-Control-Allow-Headers', 'Content-Type');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   }
   if (req.method === 'OPTIONS') {
     return res.status(204).end();
@@ -61,6 +63,22 @@ function getCookie(req, key) {
     if (separator > -1 && cookie.slice(0, separator).trim() === key) return decodeURIComponent(cookie.slice(separator + 1).trim());
   }
   return '';
+}
+
+function getSessionTokens(req) {
+  const tokens = [];
+  const authHeader = typeof req.headers.authorization === 'string' ? req.headers.authorization.trim() : '';
+  if (authHeader.toLowerCase().startsWith('bearer ')) {
+    const bearer = authHeader.slice(7).trim();
+    if (bearer) tokens.push(bearer);
+  }
+  const cookieToken = getCookie(req, SESSION_COOKIE);
+  if (cookieToken && !tokens.includes(cookieToken)) tokens.push(cookieToken);
+  return tokens;
+}
+
+function hashSessionToken(token) {
+  return crypto.createHash('sha256').update(token).digest('hex');
 }
 
 function sessionCookie(token, maxAge) {
@@ -242,14 +260,35 @@ async function startServer() {
   await sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
   await places.createIndex({ userId: 1, createdAt: 1 });
 
+  async function findValidSession(req) {
+    const tokens = getSessionTokens(req);
+    if (!tokens.length) return { tokens, session: null, matchedToken: '' };
+    for (const token of tokens) {
+      const session = await sessions.findOne({
+        tokenHash: hashSessionToken(token),
+        $or: [{ persistent: true }, { expiresAt: { $gt: new Date() } }],
+      });
+      if (session) return { tokens, session, matchedToken: token };
+    }
+    return { tokens, session: null, matchedToken: '' };
+  }
+
   async function requireUser(req, res, next) {
     try {
-      const token = getCookie(req, SESSION_COOKIE);
-      if (!token) return res.status(401).json({ error: '로그인이 필요합니다.' });
-      const session = await sessions.findOne({ tokenHash: crypto.createHash('sha256').update(token).digest('hex'), expiresAt: { $gt: new Date() } });
+      const { tokens, session, matchedToken } = await findValidSession(req);
+      if (!tokens.length) return res.status(401).json({ error: '로그인이 필요합니다.' });
       if (!session) return res.status(401).json({ error: '로그인 세션이 만료됐습니다.' });
       const account = await accounts.findOne({ _id: session.accountId }, { projection: { username: 1, displayName: 1, createdAt: 1 } });
       if (!account) return res.status(401).json({ error: '계정을 확인할 수 없습니다.' });
+
+      const nextExpiresAt = new Date(Date.now() + SESSION_DB_TTL_MS);
+      if (!session.persistent || !session.expiresAt || session.expiresAt.getTime() < Date.now() + SESSION_RENEW_THRESHOLD_MS) {
+        await sessions.updateOne({ _id: session._id }, { $set: { persistent: true, expiresAt: nextExpiresAt } });
+      }
+      if (req.path === '/api/me' && matchedToken) {
+        res.setHeader('Set-Cookie', sessionCookie(matchedToken, SESSION_COOKIE_MAX_AGE_SECONDS));
+      }
+
       req.account = account;
       req.sessionId = session._id;
       next();
@@ -258,9 +297,10 @@ async function startServer() {
 
   async function createSession(account, res) {
     const token = crypto.randomBytes(32).toString('base64url');
-    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
-    await sessions.insertOne({ tokenHash: crypto.createHash('sha256').update(token).digest('hex'), accountId: account._id, expiresAt, createdAt: new Date() });
-    res.setHeader('Set-Cookie', sessionCookie(token, Math.floor(SESSION_TTL_MS / 1000)));
+    const expiresAt = new Date(Date.now() + SESSION_DB_TTL_MS);
+    await sessions.insertOne({ tokenHash: hashSessionToken(token), accountId: account._id, persistent: true, expiresAt, createdAt: new Date() });
+    res.setHeader('Set-Cookie', sessionCookie(token, SESSION_COOKIE_MAX_AGE_SECONDS));
+    return token;
   }
 
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
@@ -288,8 +328,8 @@ async function startServer() {
           if (legacyRecord?.visited?.length) await visits.updateOne({ _id: account._id }, { $set: { visited: legacyRecord.visited, updatedAt: new Date() } }, { upsert: true });
         } catch (error) { if (error.code !== 11000) throw error; }
       }
-      await createSession(account, res);
-      res.status(201).json({ account: { id: account._id, username, displayName } });
+      const sessionToken = await createSession(account, res);
+      res.status(201).json({ account: { id: account._id, username, displayName }, sessionToken });
     } catch (error) {
       if (error.code === 11000) return res.status(409).json({ error: '이미 사용 중인 아이디입니다.' });
       reportDatabaseError(res, error);
@@ -306,15 +346,17 @@ async function startServer() {
       const expected = Buffer.from(account.hash, 'hex');
       const actual = Buffer.from(candidate.hash, 'hex');
       if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return res.status(401).json({ error: '아이디 또는 비밀번호를 확인해 주세요.' });
-      await createSession(account, res);
-      res.json({ account: { id: account._id, username: account.username, displayName: account.displayName } });
+      const sessionToken = await createSession(account, res);
+      res.json({ account: { id: account._id, username: account.username, displayName: account.displayName }, sessionToken });
     } catch (error) { reportDatabaseError(res, error); }
   });
 
   app.post('/api/auth/logout', async (req, res) => {
     try {
-      const token = getCookie(req, SESSION_COOKIE);
-      if (token) await sessions.deleteOne({ tokenHash: crypto.createHash('sha256').update(token).digest('hex') });
+      const tokens = getSessionTokens(req);
+      if (tokens.length) {
+        await sessions.deleteMany({ tokenHash: { $in: tokens.map(hashSessionToken) } });
+      }
       res.setHeader('Set-Cookie', sessionCookie('', 0));
       res.json({ ok: true });
     } catch (error) { reportDatabaseError(res, error); }
