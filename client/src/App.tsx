@@ -149,9 +149,75 @@ function localizedApiError(message: string | undefined, language: Language) {
     '이미 사용 중인 아이디입니다.': 'That username is already taken.', '아이디 또는 비밀번호를 확인해 주세요.': 'Check your username and password.',
     '국가 코드는 영문 대문자 3자리여야 합니다.': 'Country code must contain three uppercase letters.',
     '장소 이름은 1~80자로 입력해 주세요.': 'Place name must be 1–80 characters.',
+    '장소 이름은 한국어와 영어 모두 1~80자로 입력해 주세요.': 'Place names in Korean and English must be 1–80 characters.',
     '지도 좌표를 확인해 주세요.': 'Check the map coordinates.',
+    '해당 위치의 도시나 지역을 찾을 수 없습니다.': 'Could not find a city or region for this location.',
+    '도시·지역 정보를 불러오지 못했습니다.': 'Could not load city or region details.',
   }
   return messages[message] ?? message
+}
+
+function hasDisallowedPlaceScript(text: string) {
+  return /[^\P{Letter}\p{Script=Hangul}\p{Script=Latin}]/u.test(text)
+}
+
+function cleanPlaceText(value: unknown) {
+  if (typeof value !== 'string') return ''
+  let text = value.replace(/\s+/g, ' ').trim()
+  if (!text) return ''
+  text = text.replace(/\s*[（(]([^()（）]+)[）)]/g, (full, inner: string) => (hasDisallowedPlaceScript(inner) ? '' : full)).trim()
+  return text.length <= 80 ? text : ''
+}
+
+function sanitizeKoreanPlaceName(value: unknown) {
+  const cleaned = cleanPlaceText(value)
+  if (!cleaned || hasDisallowedPlaceScript(cleaned)) return ''
+  return /\p{Script=Hangul}/u.test(cleaned) ? cleaned : ''
+}
+
+function sanitizeEnglishPlaceName(value: unknown) {
+  const cleaned = cleanPlaceText(value)
+  if (!cleaned || /[^\P{Letter}\p{Script=Latin}]/u.test(cleaned)) return ''
+  return /\p{Script=Latin}/u.test(cleaned) ? cleaned : ''
+}
+
+function nearbyMapPlaceNames(mapInstance: maplibregl.Map | null, longitude: number, latitude: number): PlaceNames {
+  if (!mapInstance) return { ko: '', en: '' }
+  try {
+    const styleLayers = mapInstance.getStyle()?.layers ?? []
+    const placeLayerIds = styleLayers
+      .filter(layer => layer.type === 'symbol' && 'source-layer' in layer && layer['source-layer'] === 'place')
+      .map(layer => layer.id)
+    if (!placeLayerIds.length) return { ko: '', en: '' }
+    const centerPoint = mapInstance.project([longitude, latitude])
+    const features = mapInstance.queryRenderedFeatures(
+      [[centerPoint.x - 45, centerPoint.y - 45], [centerPoint.x + 45, centerPoint.y + 45]],
+      { layers: placeLayerIds },
+    )
+    const ranked = features
+      .map(feature => {
+        const properties = feature.properties ?? {}
+        const placeClass = typeof properties.class === 'string' ? properties.class : ''
+        if (placeClass === 'country' || placeClass === 'continent' || placeClass === 'ocean' || placeClass === 'sea') return null
+        const ko = sanitizeKoreanPlaceName(properties['name:ko'] ?? properties.name_ko)
+        const en = sanitizeEnglishPlaceName(properties['name:en'] ?? properties.name_en ?? properties['name:latin'] ?? properties.name)
+        if (!ko && !en) return null
+        let distance = 9999
+        if (feature.geometry.type === 'Point') {
+          const [lng, lat] = feature.geometry.coordinates
+          const p = mapInstance.project([lng, lat])
+          distance = Math.hypot(p.x - centerPoint.x, p.y - centerPoint.y)
+        }
+        return { ko, en, distance }
+      })
+      .filter((item): item is { ko: string; en: string; distance: number } => item !== null)
+      .sort((a, b) => a.distance - b.distance)
+    const bestKo = ranked.find(item => item.ko)?.ko ?? ''
+    const bestEn = ranked.find(item => item.en)?.en ?? ''
+    return { ko: bestKo, en: bestEn }
+  } catch {
+    return { ko: '', en: '' }
+  }
 }
 
 type Country = {
@@ -308,6 +374,8 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   const countryUnit = (count: number) => language === 'ko' ? '개국' : count === 1 ? 'country' : 'countries'
   const placeUnit = (count: number) => language === 'ko' ? '곳' : count === 1 ? 'place' : 'places'
   const userId = account?.id ?? null
+  const mapPanelRef = useRef<HTMLElement>(null)
+  const mapControlPanelRef = useRef<HTMLDivElement>(null)
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
   const dokdoMarker = useRef<maplibregl.Marker | null>(null)
@@ -330,6 +398,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   const [pendingPlace, setPendingPlace] = useState<{ countryCode: string; longitude: number; latitude: number } | null>(null)
   const [placeNameDraft, setPlaceNameDraft] = useState<PlaceNames>({ ko: '', en: '' })
   const [placeLookupStatus, setPlaceLookupStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  const [placeLookupErrorMessage, setPlaceLookupErrorMessage] = useState('')
   const [savingPlace, setSavingPlace] = useState(false)
   const [activePlaceId, setActivePlaceId] = useState<string | null>(null)
   const [placePendingDelete, setPlacePendingDelete] = useState<SavedPlace | null>(null)
@@ -391,21 +460,65 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
   const lookupPlaceName = async (latitude: number, longitude: number) => {
     const requestId = ++placeLookupRequest.current
     setPlaceLookupStatus('loading')
+    setPlaceLookupErrorMessage('')
     setPlaceNameDraft({ ko: '', en: '' })
+    const mapFallback = nearbyMapPlaceNames(map.current, longitude, latitude)
+
+    const fetchGeocode = async (lookupLanguage: Language) => {
+      const query = new URLSearchParams({ latitude: String(latitude), longitude: String(longitude), language: lookupLanguage })
+      const response = await fetch(`${API_BASE_URL}/api/geocode/reverse?${query}`, { credentials: 'include' })
+      const data = await response.json().catch(() => ({})) as { name?: string; nameKo?: string; nameEn?: string; error?: string }
+      return { response, data }
+    }
+
     try {
-      const lookup = async (lookupLanguage: Language) => {
-        const query = new URLSearchParams({ latitude: String(latitude), longitude: String(longitude), language: lookupLanguage })
-        const response = await fetch(`${API_BASE_URL}/api/geocode/reverse?${query}`, { credentials: 'include' })
-        const data = await response.json() as { name?: string; error?: string }
-        if (!response.ok || typeof data.name !== 'string' || !data.name.trim()) throw new Error(data.error || t.placeLookupError)
-        return data.name.trim()
+      const { response, data } = await fetchGeocode(language)
+      if (requestId !== placeLookupRequest.current) return
+
+      let ko = sanitizeKoreanPlaceName(data.nameKo ?? (language === 'ko' ? data.name : ''))
+      let en = sanitizeEnglishPlaceName(data.nameEn ?? (language === 'en' ? data.name : ''))
+
+      // Compatibility fallback if an older server only returned a single `name` field.
+      if (response.ok && (!ko || !en) && !(typeof data.nameKo === 'string' && typeof data.nameEn === 'string')) {
+        const otherLang: Language = language === 'ko' ? 'en' : 'ko'
+        const otherResult = await fetchGeocode(otherLang).catch(() => null)
+        if (requestId !== placeLookupRequest.current) return
+        if (otherResult?.response.ok) {
+          if (!ko) ko = sanitizeKoreanPlaceName(otherResult.data.nameKo ?? (otherLang === 'ko' ? otherResult.data.name : ''))
+          if (!en) en = sanitizeEnglishPlaceName(otherResult.data.nameEn ?? (otherLang === 'en' ? otherResult.data.name : ''))
+        }
       }
-      const [ko, en] = await Promise.all([lookup('ko'), lookup('en')])
+
+      // Apply map vector-tile fallback for any missing or disallowed-script (e.g. Kanji) name.
+      if (!ko) ko = mapFallback.ko
+      if (!en) en = mapFallback.en
+
+      // Guarantee strictly Korean & English only: if no Korean name exists anywhere, use English.
+      if (!ko && en) ko = en
+
+      if (ko && en) {
+        setPlaceNameDraft({ ko, en })
+        setPlaceLookupStatus('ready')
+        return
+      }
+
+      if (response.status === 401) {
+        setPlaceLookupErrorMessage(localizedApiError(data.error, language) || t.placeLookupError)
+        setPlaceLookupStatus('error')
+        return
+      }
+
+      throw new Error(localizedApiError(data.error, language) || t.placeLookupError)
+    } catch (error) {
       if (requestId !== placeLookupRequest.current) return
-      setPlaceNameDraft({ ko, en })
-      setPlaceLookupStatus('ready')
-    } catch {
-      if (requestId !== placeLookupRequest.current) return
+      const fallbackKo = mapFallback.ko || mapFallback.en
+      const fallbackEn = mapFallback.en
+      if (fallbackKo && fallbackEn) {
+        setPlaceNameDraft({ ko: fallbackKo, en: fallbackEn })
+        setPlaceLookupStatus('ready')
+        return
+      }
+      setPlaceLookupErrorMessage(error instanceof Error && error.message ? error.message : t.placeLookupError)
       setPlaceLookupStatus('error')
     }
   }
@@ -668,6 +781,24 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
     mapInstance.on('style.load', updateLabels)
     return () => { mapInstance.off('style.load', updateLabels) }
   }, [language, countries])
+
+  useEffect(() => {
+    const mapPanel = mapPanelRef.current
+    const controlPanel = mapControlPanelRef.current
+    if (!mapPanel || !controlPanel) return
+    const syncControlHeight = () => {
+      const height = controlPanel.getBoundingClientRect().height
+      if (height > 0) mapPanel.style.setProperty('--map-control-height', `${Math.round(height)}px`)
+    }
+    syncControlHeight()
+    const observer = new ResizeObserver(syncControlHeight)
+    observer.observe(controlPanel)
+    window.addEventListener('resize', syncControlHeight)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', syncControlHeight)
+    }
+  }, [activeView, language, sidebarCollapsed])
 
   useEffect(() => {
     if (activeView !== 'map' || !map.current) return
@@ -1081,13 +1212,13 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
         title={sidebarCollapsed ? t.openMenu : t.closeMenu}
       >{sidebarCollapsed ? '›' : '‹'}</button>
 
-      <section hidden={activeView !== 'map'} className="map-panel" aria-label={t.mapLabel}>
+      <section ref={mapPanelRef} hidden={activeView !== 'map'} className="map-panel" aria-label={t.mapLabel}>
         <div ref={mapContainer} className="map-canvas" />
         {viewingTraveler && <div className="traveler-map-banner"><span>{viewingTraveler.displayName}<small>({viewingTraveler.username})</small></span><button type="button" onClick={() => setActiveView('ranking')}>{t.returnToRanking}</button><button type="button" onClick={returnToMyMap}>{t.returnToMyMap}</button></div>}
         {travelerMapLoading && <div className="traveler-map-status" role="status">{t.travelerMapLoading}</div>}
         {travelerMapError && <div className="traveler-map-status error-message" role="alert">{travelerMapError}</div>}
         {!viewingTraveler && !travelerMapLoading && !placePickMode && <div className="map-action-hint"><span className="map-action-desktop">{t.doubleClickHelp}</span><span className="map-action-mobile">{t.longPressHelp}</span></div>}
-        <div className="map-control-panel" aria-label={language === 'ko' ? '지도 표시 설정' : 'Map display settings'}>
+        <div ref={mapControlPanelRef} className="map-control-panel" aria-label={language === 'ko' ? '지도 표시 설정' : 'Map display settings'}>
           <div className="map-control-group projection-control-group">
             <div className="control-title">
               <span>SURFACE</span>
@@ -1149,7 +1280,7 @@ function TrackerApp({ account, onLogout, onLogin, language, setLanguage, theme, 
             <h3>{t.addPlace} · {countryDisplayName(selected.alpha2, selected.name, language)}</h3>
             <p>{t.coordinate}: {pendingPlace.latitude.toFixed(5)}, {pendingPlace.longitude.toFixed(5)}</p>
             <div className={`place-detected-name${placeLookupStatus === 'error' ? ' lookup-error' : ''}`}>
-              <span>{placeLookupStatus === 'loading' ? t.placeLookupLoading : placeLookupStatus === 'error' ? t.placeLookupError : placeNameDraft[language]}</span>
+              <span>{placeLookupStatus === 'loading' ? t.placeLookupLoading : placeLookupStatus === 'error' ? (placeLookupErrorMessage || t.placeLookupError) : placeNameDraft[language]}</span>
               {placeLookupStatus === 'ready' && <small>{language === 'ko' ? `English: ${placeNameDraft.en} · ${t.detectedFromMap}` : `한국어: ${placeNameDraft.ko} · ${t.detectedFromMap}`}</small>}
             </div>
             <div className="place-editor-actions">

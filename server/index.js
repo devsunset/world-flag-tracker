@@ -75,6 +75,155 @@ async function hashPassword(password, salt = crypto.randomBytes(16).toString('he
   return { salt, hash: derived.toString('hex') };
 }
 
+const GEOCODE_USER_AGENT = 'WorldFlagTracker/1.0 (reverse location lookup)';
+const GEOCODE_TIMEOUT_MS = 7000;
+const GEOCODE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const GEOCODE_CACHE_MAX_ENTRIES = 5000;
+
+function hasDisallowedScript(text) {
+  return /[^\P{Letter}\p{Script=Hangul}\p{Script=Latin}]/u.test(text);
+}
+
+function cleanPlaceCandidate(value) {
+  if (typeof value !== 'string') return '';
+  let text = value.replace(/\s+/g, ' ').trim();
+  if (!text) return '';
+  // Strip parenthetical annotations containing non-Korean/non-Latin scripts (e.g. "후쿠오카 (福岡)").
+  text = text.replace(/\s*[（(]([^()（）]+)[）)]/g, (full, inner) => (hasDisallowedScript(inner) ? '' : full)).trim();
+  if (!text || text.length > 80) return '';
+  return text;
+}
+
+function pickKoreanName(candidates) {
+  for (const raw of candidates) {
+    const cleaned = cleanPlaceCandidate(raw);
+    if (!cleaned || hasDisallowedScript(cleaned)) continue;
+    if (/\p{Script=Hangul}/u.test(cleaned)) return cleaned;
+  }
+  return '';
+}
+
+function pickEnglishName(candidates) {
+  for (const raw of candidates) {
+    const cleaned = cleanPlaceCandidate(raw);
+    if (!cleaned || /[^\P{Letter}\p{Script=Latin}]/u.test(cleaned)) continue;
+    if (/\p{Script=Latin}/u.test(cleaned)) return cleaned;
+  }
+  return '';
+}
+
+async function fetchJsonWithTimeout(url) {
+  const response = await fetch(url, {
+    headers: { 'User-Agent': GEOCODE_USER_AGENT },
+    signal: AbortSignal.timeout(GEOCODE_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`Geocoder returned ${response.status}`);
+  return response.json();
+}
+
+async function fetchBigDataCloudCandidates(latitude, longitude, language) {
+  const url = new URL('https://api.bigdatacloud.net/data/reverse-geocode-client');
+  url.searchParams.set('latitude', String(latitude));
+  url.searchParams.set('longitude', String(longitude));
+  url.searchParams.set('localityLanguage', language);
+  const data = await fetchJsonWithTimeout(url);
+  const adminEntries = Array.isArray(data.localityInfo?.administrative)
+    ? [...data.localityInfo.administrative]
+      .filter(entry => entry && typeof entry.name === 'string' && (typeof entry.adminLevel !== 'number' || entry.adminLevel >= 3))
+      .sort((a, b) => (b.adminLevel ?? 0) - (a.adminLevel ?? 0))
+      .map(entry => entry.name)
+    : [];
+  return {
+    candidates: [data.city, data.locality, data.principalSubdivision, ...adminEntries],
+    fallbackCountry: typeof data.countryName === 'string' ? data.countryName : '',
+  };
+}
+
+async function fetchNominatimCandidates(latitude, longitude, acceptLanguage, zoom = 12) {
+  const url = new URL('https://nominatim.openstreetmap.org/reverse');
+  url.searchParams.set('format', 'jsonv2');
+  url.searchParams.set('lat', String(latitude));
+  url.searchParams.set('lon', String(longitude));
+  url.searchParams.set('zoom', String(zoom));
+  url.searchParams.set('addressdetails', '1');
+  url.searchParams.set('accept-language', acceptLanguage);
+  const data = await fetchJsonWithTimeout(url);
+  const address = data.address ?? {};
+  const addressKeys = [
+    'city', 'town', 'village', 'municipality', 'city_district',
+    'district', 'borough', 'suburb', 'locality', 'county',
+    'state_district', 'state', 'region', 'province',
+  ];
+  return {
+    candidates: [...addressKeys.map(key => address[key]), data.name],
+    fallbackCountry: typeof address.country === 'string' ? address.country : '',
+  };
+}
+
+async function fetchPhotonEnglishCandidates(latitude, longitude) {
+  const url = new URL('https://photon.komoot.io/reverse');
+  url.searchParams.set('lon', String(longitude));
+  url.searchParams.set('lat', String(latitude));
+  url.searchParams.set('lang', 'en');
+  const data = await fetchJsonWithTimeout(url);
+  const properties = data.features?.[0]?.properties ?? {};
+  return [
+    properties.city, properties.town, properties.village, properties.municipality,
+    properties.locality, properties.district, properties.suburb,
+    properties.county, properties.state, properties.name,
+  ];
+}
+
+async function resolveLocalizedPlaceNames(longitude, latitude) {
+  const [bdcKoRes, bdcEnRes, nomKoRes] = await Promise.allSettled([
+    fetchBigDataCloudCandidates(latitude, longitude, 'ko'),
+    fetchBigDataCloudCandidates(latitude, longitude, 'en'),
+    fetchNominatimCandidates(latitude, longitude, 'ko,en', 12),
+  ]);
+
+  const bdcKo = bdcKoRes.status === 'fulfilled' ? bdcKoRes.value : { candidates: [], fallbackCountry: '' };
+  const bdcEn = bdcEnRes.status === 'fulfilled' ? bdcEnRes.value : { candidates: [], fallbackCountry: '' };
+  const nomKo = nomKoRes.status === 'fulfilled' ? nomKoRes.value : { candidates: [], fallbackCountry: '' };
+
+  if (bdcKoRes.status === 'rejected' && bdcEnRes.status === 'rejected' && nomKoRes.status === 'rejected') {
+    throw new Error('All primary reverse geocoding providers failed');
+  }
+
+  let nameKo = pickKoreanName([...nomKo.candidates, ...bdcKo.candidates]);
+  let nameEn = pickEnglishName([...bdcEn.candidates, ...nomKo.candidates]);
+
+  // If no Korean name was found at zoom 12, check broader city/region level (zoom 10) in Nominatim.
+  if (!nameKo) {
+    try {
+      const nomBroader = await fetchNominatimCandidates(latitude, longitude, 'ko,en', 10);
+      nameKo = pickKoreanName(nomBroader.candidates);
+      if (!nameEn) nameEn = pickEnglishName(nomBroader.candidates);
+    } catch { /* Ignore fallback failure */ }
+  }
+
+  // Ensure English name is resolved if BigDataCloud did not supply a clean Latin name.
+  if (!nameEn) {
+    const [nomEnRes, photonEnRes] = await Promise.allSettled([
+      fetchNominatimCandidates(latitude, longitude, 'en', 12),
+      fetchPhotonEnglishCandidates(latitude, longitude),
+    ]);
+    const nomEnCandidates = nomEnRes.status === 'fulfilled' ? nomEnRes.value.candidates : [];
+    const photonEnCandidates = photonEnRes.status === 'fulfilled' ? photonEnRes.value : [];
+    nameEn = pickEnglishName([...nomEnCandidates, ...photonEnCandidates]);
+  }
+
+  // Last-resort country fallback (e.g. coastal border / tiny island) before returning not-found.
+  if (!nameKo) nameKo = pickKoreanName([nomKo.fallbackCountry, bdcKo.fallbackCountry]);
+  if (!nameEn) nameEn = pickEnglishName([bdcEn.fallbackCountry, nomKo.fallbackCountry]);
+
+  // Never expose non-Korean/non-English scripts: fall back to English if no Hangul translation exists.
+  if (!nameKo && nameEn) nameKo = nameEn;
+  if (!nameEn && nameKo) return null;
+  if (!nameKo || !nameEn) return null;
+
+  return { nameKo, nameEn };
+}
+
 async function startServer() {
   if (!MONGODB_URI) throw new Error('MONGODB_URI가 설정되지 않았습니다. server/.env.sample을 server/.env로 복사한 뒤 연결 문자열을 입력하세요.');
 
@@ -248,35 +397,28 @@ async function startServer() {
     } catch (error) { reportDatabaseError(res, error); }
   });
 
-  app.get('/api/geocode/reverse', requireUser, async (req, res) => {
+  app.get('/api/geocode/reverse', async (req, res) => {
     const longitude = Number(req.query.longitude);
     const latitude = Number(req.query.latitude);
     const language = req.query.language === 'ko' ? 'ko' : 'en';
     if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180 || !Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
       return res.status(400).json({ error: '지도 좌표를 확인해 주세요.' });
     }
-    const cacheKey = `${language}:${longitude.toFixed(4)}:${latitude.toFixed(4)}`;
+    const cacheKey = `${longitude.toFixed(4)}:${latitude.toFixed(4)}`;
     const cached = reverseGeocodeCache.get(cacheKey);
-    if (cached && cached.expiresAt > Date.now()) return res.json({ name: cached.name });
+    if (cached && cached.expiresAt > Date.now()) {
+      return res.json({ name: language === 'ko' ? cached.nameKo : cached.nameEn, nameKo: cached.nameKo, nameEn: cached.nameEn });
+    }
 
     try {
-      const geocodeUrl = new URL('https://photon.komoot.io/reverse');
-      geocodeUrl.searchParams.set('lon', String(longitude));
-      geocodeUrl.searchParams.set('lat', String(latitude));
-      // Photon accepts `default` for the feature's local name; `ko` is not a
-      // supported language code on the public endpoint and returns HTTP 400.
-      geocodeUrl.searchParams.set('lang', language === 'ko' ? 'default' : 'en');
-      const response = await fetch(geocodeUrl, {
-        headers: { 'User-Agent': 'WorldFlagTracker/1.0 (reverse location lookup)' },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!response.ok) throw new Error(`Geocoder returned ${response.status}`);
-      const result = await response.json();
-      const properties = result.features?.[0]?.properties;
-      const name = properties?.city || properties?.locality || properties?.town || properties?.village || properties?.municipality || properties?.suburb || properties?.district || properties?.county || properties?.state || properties?.name;
-      if (typeof name !== 'string' || !name.trim()) return res.status(404).json({ error: '해당 위치의 도시나 지역을 찾을 수 없습니다.' });
-      reverseGeocodeCache.set(cacheKey, { name: name.trim(), expiresAt: Date.now() + 24 * 60 * 60 * 1000 });
-      res.json({ name: name.trim() });
+      const resolved = await resolveLocalizedPlaceNames(longitude, latitude);
+      if (!resolved) return res.status(404).json({ error: '해당 위치의 도시나 지역을 찾을 수 없습니다.' });
+      if (reverseGeocodeCache.size >= GEOCODE_CACHE_MAX_ENTRIES) {
+        const oldestKey = reverseGeocodeCache.keys().next().value;
+        if (oldestKey !== undefined) reverseGeocodeCache.delete(oldestKey);
+      }
+      reverseGeocodeCache.set(cacheKey, { ...resolved, expiresAt: Date.now() + GEOCODE_CACHE_TTL_MS });
+      res.json({ name: language === 'ko' ? resolved.nameKo : resolved.nameEn, nameKo: resolved.nameKo, nameEn: resolved.nameEn });
     } catch (error) {
       console.error('Reverse geocoding failed:', error instanceof Error ? error.message : 'unknown error');
       res.status(502).json({ error: '도시·지역 정보를 불러오지 못했습니다.' });
